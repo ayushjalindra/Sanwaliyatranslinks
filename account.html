@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><title>My account · Sanwaliya Translinks</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><link rel="icon" href="images/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Hind:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="portal.css"></head>
+<body><div class="pbar"><div class="logo">ST<img src="images/logo.png" alt="" onerror="this.remove()"></div><span class="brand">SANWALIYA</span><span class="tag">MY ACCOUNT</span><span class="sp"></span><span class="who" id="who"></span><a class="btn sm" href="index.html">Website</a><button class="btn sm" id="out">Sign out</button></div>
+<div class="wrap">
+  <h2 id="hi">Hello</h2><p class="muted" style="margin:4px 0 18px">Track any shipment with its tracking number. Updates appear here live.</p>
+  <div class="grid">
+    <div>
+      <div class="card"><h3>Track a shipment</h3>
+        <form id="tf" class="line" style="margin-top:12px" novalidate><input id="tid" placeholder="STL-2611-K7M4Q" autocapitalize="characters" autocomplete="off" aria-label="Tracking number"><button class="btn primary" type="submit">Track</button></form>
+        <div class="err" id="terr"></div></div>
+      <div class="card"><h3>My shipments</h3><div id="mine"><p class="muted">Nothing saved yet. Track a shipment and press "Save to my shipments".</p></div></div>
+      <a class="btn primary full" href="index.html#booking-desk">Book a new truck</a>
+    </div>
+    <div class="card" id="viewCard"><h3>Shipment status</h3><div id="res"><p class="muted" style="margin-top:10px">Enter a tracking number to see its live status.</p></div></div>
+  </div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script><script src="portal.js"></script>
+<script>
+let uid, offs = {}, stop = null;
+$("out").onclick = signOut;
+requireRole("user").then(({ user }) => {
+  uid = user.uid; $("who").textContent = user.displayName || user.email;
+  $("hi").textContent = "Hello" + (user.displayName ? ", " + user.displayName.split(" ")[0] : "");
+  db.ref("userShipments/" + uid).on("value", (s) => drawMine(Object.keys(s.val() || {})));
+  const t = new URLSearchParams(location.search).get("track"); if (t) { $("tid").value = t; track(t); }
+});
+function track(raw) {
+  const id = raw.trim().toUpperCase(); $("terr").textContent = "";
+  if (!ID_RE.test(id)) { $("terr").textContent = "That doesn't look like a tracking number. Example: STL-2611-K7M4Q"; return; }
+  if (stop) stop(); $("res").innerHTML = '<p class="muted">Looking up...</p>';
+  const ref = db.ref("tracking/" + id), cb = ref.on("value", (s) => {
+    const r = s.val();
+    $("res").innerHTML = r ? trackingHTML(r) + '<button class="btn sm" id="save" style="margin-top:6px">Save to my shipments</button>' : '<p class="err">No shipment found for this number. Check it and try again.</p>';
+    const b = $("save"); if (b) b.onclick = () => db.ref("userShipments/" + uid + "/" + id).set(true).then(() => { b.textContent = "Saved"; b.disabled = true; });
+  });
+  stop = () => ref.off("value", cb);
+}
+$("tf").onsubmit = (e) => { e.preventDefault(); track($("tid").value); };
+function drawMine(ids) {
+  Object.values(offs).forEach((f) => f()); offs = {};
+  if (!ids.length) { $("mine").innerHTML = '<p class="muted">Nothing saved yet. Track a shipment and press "Save to my shipments".</p>'; return; }
+  $("mine").innerHTML = ids.map((id) => `<div class="row" data-id="${esc(id)}"><div class="mid"><div class="id">${esc(id)}</div><div class="muted ell" id="r-${esc(id)}">Loading...</div></div><span id="b-${esc(id)}"></span><button class="btn sm" data-rm="${esc(id)}" aria-label="Remove">&times;</button></div>`).join("");
+  ids.forEach((id) => { const ref = db.ref("tracking/" + id), cb = ref.on("value", (s) => { const r = s.val(), a = $("r-" + id), b = $("b-" + id); if (a) a.textContent = r ? r.route : "Not found"; if (b) b.innerHTML = r ? badge(r.status) : ""; }); offs[id] = () => ref.off("value", cb); });
+}
+$("mine").onclick = (e) => {
+  const rm = e.target.closest("[data-rm]"); if (rm) { e.stopPropagation(); db.ref("userShipments/" + uid + "/" + rm.dataset.rm).remove(); return; }
+  const r = e.target.closest("[data-id]"); if (r) { $("tid").value = r.dataset.id; track(r.dataset.id); $("viewCard").scrollIntoView({ behavior: "smooth", block: "start" }); }
+};
+</script></body></html>
