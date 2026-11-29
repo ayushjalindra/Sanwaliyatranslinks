@@ -1,29 +1,49 @@
 <!doctype html><html lang="en"><head><title>Sign in · Sanwaliya Translinks</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><link rel="icon" href="images/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Hind:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="portal.css"></head>
-<body><div class="center"><div class="auth card">
-  <div class="line" style="align-items:center;gap:12px;margin-bottom:6px"><div class="logo">ST<img src="images/logo.png" alt="" onerror="this.remove()"></div><span class="brand">SANWALIYA</span></div>
-  <h2 id="title" style="margin-top:14px">Sign in</h2>
-  <p class="muted">Track your shipments, or open the control room. Admin accounts are recognised automatically.</p>
-  <form id="form" novalidate>
-    <div id="nameRow" hidden><label for="name">Your name</label><input id="name" autocomplete="name"></div>
-    <label for="email">Email</label><input id="email" type="email" inputmode="email" autocomplete="username" required>
-    <label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password" required>
-    <div class="err" id="err" role="alert"></div>
-    <button class="btn primary full" id="go" type="submit">Sign in</button>
-  </form>
-  <p class="muted" style="margin:16px 0 0;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><a href="#" id="swap">New here? Create an account</a><a href="#" id="forgot">Forgot password?</a></p>
-  <p class="muted" style="margin:14px 0 0"><a href="index.html">&larr; Back to website</a></p>
-</div></div>
+<body class="lg">
+<main class="lg-shell">
+  <aside class="lg-art" aria-hidden="true">
+    <div class="lg-brand"><div class="logo">ST<img src="images/logo.png" alt="" onerror="this.remove()"></div><span><b class="brand">SANWALIYA</b><small>TRANSLINKS</small></span></div>
+    <h2 class="lg-hero">Every load.<br>Every kilometre.<br><em>Tracked.</em></h2>
+    <div class="lg-card">
+      <div class="lg-row"><span class="id">STL0042</span><span class="lg-stat"><i style="--n:0">Booking received</i><i style="--n:1">Truck assigned</i><i style="--n:2">In transit</i><i style="--n:3">Delivered</i></span></div>
+      <div class="lg-route">Jaipur &rarr; Mumbai</div>
+      <div class="lg-bar"><b></b></div>
+    </div>
+    <div class="lg-road"><div class="lg-truck a"></div><div class="lg-truck b"></div></div>
+  </aside>
+
+  <section class="lg-form"><div class="lg-panel">
+    <h1 id="title">Welcome back</h1>
+    <p class="muted" id="sub">Sign in to track shipments. Admins are recognised automatically.</p>
+    <form id="form" novalidate>
+      <div id="nameRow" hidden><label for="name">Your name</label>
+        <div class="lg-field"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><input id="name" autocomplete="name" placeholder="Full name"></div></div>
+      <label for="email">Email</label>
+      <div class="lg-field"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><input id="email" type="email" inputmode="email" autocomplete="username" placeholder="you@example.com" required></div>
+      <label for="pass">Password</label>
+      <div class="lg-field"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input id="pass" type="password" autocomplete="current-password" placeholder="Your password" required><button type="button" class="lg-eye" id="eye">Show</button></div>
+      <div class="err" id="err" role="alert"></div>
+      <button class="lg-btn" id="go" type="submit"><span id="goTxt">Sign in</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </form>
+    <p class="lg-links"><a href="#" id="swap">New here? Create an account</a><a href="#" id="forgot">Forgot password?</a></p>
+    <p class="lg-back"><a href="index.html">&larr; Back to website</a></p>
+  </div></section>
+</main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script><script src="portal.js"></script>
 <script>
 let mode = "in";
 const friendly = (e) => ({ "auth/invalid-credential": "Incorrect email or password.", "auth/wrong-password": "Incorrect email or password.", "auth/user-not-found": "Incorrect email or password.", "auth/invalid-email": "Please enter a valid email address.", "auth/email-already-in-use": "An account with this email already exists. Sign in instead.", "auth/weak-password": "Password must be at least 6 characters.", "auth/too-many-requests": "Too many attempts. Please wait a few minutes and try again.", "auth/network-request-failed": "No connection. Check your internet and try again.", "auth/operation-not-allowed": "Email sign-in is not enabled yet in Firebase." }[e.code] || "Something went wrong. Please try again.");
 function setMode(m) {
-  mode = m; $("title").textContent = m === "in" ? "Sign in" : "Create your account";
-  $("nameRow").hidden = m === "in"; $("go").textContent = m === "in" ? "Sign in" : "Create account";
-  $("swap").textContent = m === "in" ? "New here? Create an account" : "Already registered? Sign in";
-  $("pass").autocomplete = m === "in" ? "current-password" : "new-password"; $("err").textContent = "";
+  mode = m; const up = m === "up";
+  $("title").textContent = up ? "Create your account" : "Welcome back";
+  $("sub").textContent = up ? "Save your shipments and track them in one place." : "Sign in to track shipments. Admins are recognised automatically.";
+  $("nameRow").hidden = !up; $("goTxt").textContent = up ? "Create account" : "Sign in";
+  $("swap").textContent = up ? "Already registered? Sign in" : "New here? Create an account";
+  $("pass").autocomplete = up ? "new-password" : "current-password"; $("err").textContent = "";
 }
+const busy = (b) => { $("go").classList.toggle("busy", b); $("go").disabled = b; };
 async function route(u) { location.replace((await isAdmin(u.uid)) ? "admin.html" : "account.html"); }
+$("eye").onclick = () => { const s = $("pass").type === "password"; $("pass").type = s ? "text" : "password"; $("eye").textContent = s ? "Hide" : "Show"; };
 $("swap").onclick = (e) => { e.preventDefault(); setMode(mode === "in" ? "up" : "in"); };
 $("forgot").onclick = async (e) => {
   e.preventDefault(); const email = $("email").value.trim();
@@ -31,12 +51,19 @@ $("forgot").onclick = async (e) => {
   try { await auth.sendPasswordResetEmail(email); $("err").innerHTML = '<span class="ok">Password reset link sent. Check your inbox.</span>'; } catch (er) { $("err").textContent = friendly(er); }
 };
 $("form").onsubmit = async (e) => {
-  e.preventDefault(); $("go").disabled = true; $("err").textContent = "";
+  e.preventDefault(); busy(true); $("err").textContent = "";
   try {
     const email = $("email").value.trim(), pass = $("pass").value;
     if (mode === "up") { const c = await auth.createUserWithEmailAndPassword(email, pass); const n = $("name").value.trim(); if (n) await c.user.updateProfile({ displayName: n }); }
     else await auth.signInWithEmailAndPassword(email, pass);
-  } catch (er) { $("err").textContent = friendly(er); $("go").disabled = false; }
+  } catch (er) { $("err").textContent = friendly(er); busy(false); }
 };
 auth.onAuthStateChanged((u) => { if (u) route(u); });
+
+/* animated trucks on the road */
+function truck() {
+  const w = (x) => `<g transform="translate(${x} 40)"><g class="wheel"><circle r="6.6" fill="#121722"/><circle r="3.1" fill="#B9C2D0"/><path d="M0-4.8V4.8M-4.8 0H4.8" stroke="#121722" stroke-width="1.2"/></g></g>`;
+  return `<svg viewBox="0 0 120 50" overflow="visible"><rect x="2" y="3" width="76" height="31" rx="3" fill="#F2EFE8"/><path d="${[10,18,26,34,42,50,58,66,74].map((x) => "M" + x + " 3v31").join("")}" stroke="rgba(0,0,0,.13)" stroke-width="1.6"/><rect x="2" y="23" width="76" height="4.5" fill="#E2682B"/><text x="40" y="18" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="11" letter-spacing="1.2" fill="#E2682B">SANWALIYA</text><rect x="2" y="34" width="112" height="4.5" rx="1" fill="#1A2233"/><path d="M80 11h17l11 13h6c3 0 4 1.5 4 4v7H80z" fill="#E2682B"/><path d="M84 15h11l7 9H84z" fill="#CFE3F3"/><rect x="114" y="28.5" width="4" height="3" rx="1" fill="#FFD66B"/>${w(20)}${w(37)}${w(98)}</svg>`;
+}
+document.querySelectorAll(".lg-truck").forEach((el) => { el.innerHTML = truck(); });
 </script></body></html>
