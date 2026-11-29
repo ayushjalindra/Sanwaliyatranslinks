@@ -187,31 +187,6 @@ const PROCESS_STEPS = [
     title_hi: "डिलीवरी का प्रमाण (POD)", desc_hi: "अनलोडिंग पर हस्ताक्षरित POD लिया जाता है, जिससे सेटलमेंट के लिए कंसाइनमेंट साफ़ तरीके से बंद होता है." }
 ];
 
-/* ================= 5. TRACKING DEMO (sample data only) ================= */
-const DEMO_TRACKING = {
-  "STL-8841": {
-    id: "STL-8841", label: "Jaipur → Mumbai",
-    route: "Jaipur, RJ → Mumbai, MH", type: "32 ft Container MXL · Full Load",
-    status: "In transit · Vadodara toll crossed (demo)", progress: 66,
-    milestones: [
-      { title: "Loaded & LR issued", detail: "Jaipur hub", done: true },
-      { title: "Udaipur NH-48 check", detail: "FASTag verified", done: true },
-      { title: "Vadodara bypass", detail: "Sample transit milestone", done: true },
-      { title: "Mumbai / Bhiwandi drop", detail: "Scheduled delivery window", done: false }
-    ]
-  },
-  "STL-5532": {
-    id: "STL-5532", label: "Delhi → Chennai",
-    route: "Delhi, DL → Chennai, TN", type: "40 ft Flatbed Trailer · Full Load",
-    status: "In transit · Nagpur hub (demo)", progress: 48,
-    milestones: [
-      { title: "Picked up", detail: "Delhi NCR", done: true },
-      { title: "Nagpur central hub", detail: "Sample transit milestone", done: true },
-      { title: "Hyderabad outer ring road", detail: "Upcoming checkpoint", done: false },
-      { title: "Chennai · Sriperumbudur", detail: "Scheduled delivery window", done: false }
-    ]
-  }
-};
 
 /* ================= 6. LEADERSHIP ================= */
 const LEADERSHIP = [
@@ -251,8 +226,8 @@ const I18N = {
     permit_badge: "ALL INDIA PERMIT", net_eyebrow: "Pan-India corridors", net_title: "National freight network", net_sub: "Choose a major corridor from the list or the map to see the approximate distance and fill in your booking.",
     map_title: "Major freight corridors", map_use: "Use this route →",
     proc_eyebrow: "How it works", proc_title: "From truck placement to proof of delivery", proc_sub: "Six clear stages keep every consignment documented from the first gate entry to final signed delivery.",
-    trk_eyebrow: "Lorry receipt visibility", trk_title: "Shipment tracking preview", trk_tag: "Demonstration data only", trk_disclaimer: "These are sample shipments that preview how LR tracking will look. They are not live GPS data.",
-    lbl_lr: "Enter a sample LR number", btn_track: "Preview LR", trk_samples: "Sample shipments", trk_l_id: "LR ID", trk_l_route: "Route", trk_l_vehicle: "Vehicle", trk_l_status: "Status",
+    trk_eyebrow: "Live shipment tracking", trk_title: "Track your shipment", trk_tag: "No login needed", trk_disclaimer: "Enter the tracking number we gave you (for example STL0001) to see the latest status.",
+    lbl_lr: "Tracking number", btn_track: "Track", trk_samples: "Sample shipments", trk_l_id: "Tracking no.", trk_l_route: "Route", trk_l_vehicle: "Vehicle", trk_l_status: "Status",
     lead_eyebrow: "Our team", lead_title: "Leadership", lead_sub: "The team behind fleet technology, dispatch operations and financial management at Sanwaliya Translinks.",
     social_eyebrow: "Stay in touch", social_title: "Connect with Sanwaliya", social_sub: "Follow our journey across India's transportation and logistics network.",
     cta_title: "Move your next load across India with confidence.", cta_wa: "WhatsApp dispatch desk"
@@ -286,8 +261,8 @@ const I18N = {
     permit_badge: "ऑल इंडिया परमिट", net_eyebrow: "पैन-इंडिया कॉरिडोर", net_title: "राष्ट्रीय फ्रेट नेटवर्क", net_sub: "सूची या मैप से कोई प्रमुख रूट चुनें, अनुमानित दूरी देखें और बुकिंग फॉर्म अपने-आप भरें।",
     map_title: "प्रमुख फ्रेट कॉरिडोर", map_use: "यह रूट चुनें →",
     proc_eyebrow: "प्रक्रिया", proc_title: "ट्रक प्लेसमेंट से डिलीवरी के प्रमाण तक", proc_sub: "गेट पर पहली एंट्री से अंतिम हस्ताक्षरित डिलीवरी तक, छह स्पष्ट चरणों में हर कंसाइनमेंट का रिकॉर्ड।",
-    trk_eyebrow: "LR विवरण", trk_title: "शिपमेंट ट्रैकिंग प्रीव्यू", trk_tag: "केवल डेमो डेटा", trk_disclaimer: "ये सैंपल शिपमेंट हैं जो LR ट्रैकिंग का स्वरूप दिखाते हैं। ये लाइव GPS डेटा नहीं हैं।",
-    lbl_lr: "सैंपल LR नंबर डालें", btn_track: "LR देखें", trk_samples: "सैंपल शिपमेंट", trk_l_id: "LR नंबर", trk_l_route: "रूट", trk_l_vehicle: "वाहन", trk_l_status: "स्थिति",
+    trk_eyebrow: "लाइव शिपमेंट ट्रैकिंग", trk_title: "अपना शिपमेंट ट्रैक करें", trk_tag: "लॉगिन ज़रूरी नहीं", trk_disclaimer: "हमसे मिला ट्रैकिंग नंबर (जैसे STL0001) डालें और ताज़ा स्थिति देखें।",
+    lbl_lr: "ट्रैकिंग नंबर", btn_track: "ट्रैक करें", trk_samples: "सैंपल शिपमेंट", trk_l_id: "ट्रैकिंग नंबर", trk_l_route: "रूट", trk_l_vehicle: "वाहन", trk_l_status: "स्थिति",
     lead_eyebrow: "हमारी टीम", lead_title: "नेतृत्व", lead_sub: "सांवलिया ट्रांसलिंक्स में फ्लीट तकनीक, डिस्पैच संचालन और वित्तीय प्रबंधन संभालने वाली टीम।",
     social_eyebrow: "जुड़े रहें", social_title: "सांवलिया से जुड़ें", social_sub: "भारत के ट्रांसपोर्ट और लॉजिस्टिक्स नेटवर्क पर हमारी यात्रा से जुड़ें।",
     cta_title: "अपना अगला माल पूरे भरोसे के साथ भारत में कहीं भी भेजें।", cta_wa: "व्हाट्सएप डिस्पैच डेस्क"
@@ -874,42 +849,58 @@ function renderProcess() {
     </article>`).join("");
 }
 
-/* ================= TRACKING DEMO ================= */
-function initTracker() {
-  $("sampleButtons").innerHTML = Object.values(DEMO_TRACKING)
-    .map((r) => `<button type="button" class="sample-btn" data-lr="${r.id}">${r.id} · ${escapeHtml(r.label)}</button>`).join("");
+/* ================= LIVE TRACKING (public lookup, no login) ================= */
+const TRACK_STAGES = ["Booking received", "Confirmed", "Truck assigned", "Loading", "In transit", "Reached destination", "Delivered"];
+let trackOff = null;
+function normTrackId(raw) {
+  const s = String(raw || "").trim().toUpperCase().replace(/\s+/g, "");
+  const m = s.match(/^STL-?(\d{1,9})$/);
+  return m ? "STL" + m[1].padStart(4, "0") : s;
+}
+const trackTime = (ts) => ts ? new Date(ts).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+function trackMsg(text, bad) { const el = $("trkMsg"); el.textContent = text || ""; el.classList.toggle("bad", !!bad); }
 
-  $("sampleButtons").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-lr]");
-    if (b) showLR(b.dataset.lr);
-  });
-  $("trackForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    showLR($("lrInput").value);
-  });
-  showLR("STL-8841");
+function initTracker() {
+  $("trackForm").addEventListener("submit", (e) => { e.preventDefault(); lookupShipment($("lrInput").value); });
+  const q = new URLSearchParams(location.search).get("track");   /* shareable link: yoursite/?track=STL0001 */
+  if (q) { $("lrInput").value = q; setTimeout(() => { lookupShipment(q); $("tracking").scrollIntoView({ behavior: "smooth" }); }, 900); }
 }
 
-function showLR(rawId) {
-  const rec = DEMO_TRACKING[String(rawId).trim().toUpperCase()];
-  if (!rec) {
-    showToast("Sample not found. Try STL-8841 or STL-5532.");
-    return;
-  }
-  $("lrInput").value = rec.id;
-  $("trkId").textContent = rec.id;
-  $("trkRoute").textContent = rec.route;
-  $("trkType").textContent = rec.type;
-  $("trkStatus").textContent = rec.status;
-  $("trkProgressFill").style.width = `${rec.progress}%`;
-  $("trkTruckIcon").style.left = `${rec.progress}%`;
-  $("trkMilestones").innerHTML = rec.milestones.map((m, i) => `
-    <div class="milestone ${m.done ? "done" : ""}">
-      <small>Stage ${i + 1} · ${m.done ? "Completed" : "Upcoming"}</small>
-      <strong>${escapeHtml(m.title)}</strong>
-      <span>${escapeHtml(m.detail)}</span>
-    </div>`).join("");
-  document.querySelectorAll(".sample-btn").forEach((b) => b.classList.toggle("active", b.dataset.lr === rec.id));
+function lookupShipment(raw) {
+  const id = normTrackId(raw);
+  if (trackOff) { trackOff(); trackOff = null; }
+  $("trkReadout").hidden = true;
+  if (!/^STL(\d{4,9}|-\d{4}-[A-Z0-9]{5})$/.test(id)) { trackMsg("Please enter a valid tracking number, for example STL0001.", true); return; }
+  if (!window.firebase || !firebase.apps.length) { trackMsg("Tracking is temporarily unavailable. Please contact the dispatch desk.", true); return; }
+  $("lrInput").value = id; trackMsg("Looking up " + id + "...");
+  const ref = firebase.database().ref("tracking/" + id);
+  const cb = ref.on("value", (snap) => {
+    const r = snap.val();
+    if (!r) { $("trkReadout").hidden = true; trackMsg("No shipment found for " + id + ". Please check the number or contact the dispatch desk.", true); return; }
+    trackMsg(""); paintShipment(r);        /* runs again on every update, so the page stays live */
+  }, () => trackMsg("Could not load tracking right now. Please try again.", true));
+  trackOff = () => ref.off("value", cb);
+}
+
+function paintShipment(r) {
+  const tl = Object.values(r.timeline || {}).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+  let idx = TRACK_STAGES.indexOf(r.status);
+  if (idx < 0) tl.forEach((t) => { idx = Math.max(idx, TRACK_STAGES.indexOf(t.status)); });   /* On hold / Delayed keep the last stage reached */
+  const pct = r.status === "Delivered" ? 100 : Math.round((Math.max(idx, 0) / (TRACK_STAGES.length - 1)) * 100);
+  const tone = r.status === "Delivered" ? " good" : r.status === "Cancelled" ? " bad" : (r.status === "Delayed" || r.status === "On hold") ? " warn" : "";
+  $("trkId").textContent = r.id; $("trkRoute").textContent = r.route || ""; $("trkType").textContent = r.vehicle || "-";
+  $("trkStatus").textContent = r.status; $("trkStatus").className = "status" + tone;
+  $("trkProgressFill").style.width = pct + "%"; $("trkTruckIcon").style.left = pct + "%";
+  const last = tl[tl.length - 1];
+  $("trkLatest").innerHTML = last
+    ? `<strong>${escapeHtml(last.status)}</strong>${last.place ? " · " + escapeHtml(last.place) : ""}${last.note ? " · " + escapeHtml(last.note) : ""} <span class="muted">(${trackTime(last.ts)})</span>${r.eta ? " &nbsp;|&nbsp; Expected: <strong>" + escapeHtml(r.eta) + "</strong>" : ""}`
+    : "";
+  $("trkMilestones").innerHTML = TRACK_STAGES.map((st, i) => {
+    const hit = tl.filter((t) => t.status === st).pop(), done = i <= idx;
+    const detail = hit ? escapeHtml([hit.place, hit.note].filter(Boolean).join(" · ")) + " · " + trackTime(hit.ts) : "Pending";
+    return `<div class="milestone ${done ? "done" : ""}"><small>Stage ${i + 1} · ${done ? "Completed" : "Upcoming"}</small><strong>${escapeHtml(st)}</strong><span>${detail}</span></div>`;
+  }).join("");
+  $("trkReadout").hidden = false;
 }
 
 /* ================= LEADERSHIP ================= */
