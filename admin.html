@@ -1,18 +1,21 @@
 <!doctype html><html lang="en"><head><title>Control room · Sanwaliya Translinks</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><link rel="icon" href="images/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Hind:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="portal.css"></head>
-<body class="admin"><div class="pbar"><div class="logo">ST<img src="images/logo.png" alt="" onerror="this.remove()"></div><span class="brand">SANWALIYA</span><span class="tag">ADMIN</span><span class="sp"></span><span class="who" id="who"></span><a class="btn sm" href="index.html">Website</a><button class="btn sm" id="out">Sign out</button></div>
+<body class="admin"><div class="pbar"><div class="logo">ST<img src="images/logo.png" alt="" onerror="this.remove()"></div><span class="brand">SANWALIYA</span><span class="tag">ADMIN</span><span class="sp"></span><select id="alang" aria-label="WhatsApp message language" style="width:auto;height:36px;padding:0 8px;background:#14161A;color:#ECEDEF;border-color:#3A3D44"><option value="en">EN</option><option value="hi">हिं</option></select><span class="who" id="who"></span><a class="btn sm" href="index.html">Website</a><button class="btn sm" id="out">Sign out</button></div>
 <div class="wrap">
-  <div class="stats"><div class="stat"><b id="sAll">0</b><span>Total shipments</span></div><div class="stat"><b id="sAct">0</b><span>In progress</span></div><div class="stat"><b id="sDone">0</b><span>Delivered</span></div></div>
+  <div class="stats"><div class="stat"><b id="sAll">0</b><span>Total shipments</span></div><div class="stat"><b id="sAct">0</b><span>In progress</span></div><div class="stat"><b id="sDone">0</b><span>Delivered</span></div><div class="stat"><b id="sRate">–</b><span id="sRateL">Customer rating</span></div></div>
   <div class="grid">
     <div class="card"><h3>New shipment</h3><p class="muted">Register a phone or walk-in booking. A tracking number is created for the customer.</p>
       <form id="nf" novalidate>
-        <label for="nc">Customer name</label><input id="nc" required>
-        <label for="np">Customer mobile</label><input id="np" type="tel" inputmode="numeric" placeholder="98XXXXXXXX" required>
-        <div class="two"><div><label for="nfrom">From</label><input id="nfrom" required></div><div><label for="nto">Upto</label><input id="nto" required></div></div>
-        <label for="nv">Vehicle / load</label><input id="nv" placeholder="32 ft Container MXL">
+        <label for="nc">Customer name</label>
+        <div class="sugwrap"><input id="nc" autocomplete="off" placeholder="Type a name to search customers" required><div class="sug" id="sug" hidden></div></div>
+        <div class="picked" id="picked" hidden></div>
+        <label for="np">Customer mobile</label><input id="np" type="tel" inputmode="numeric" maxlength="10" placeholder="98XXXXXXXX" required>
+        <div class="two"><div><label for="nfrom">From</label><input id="nfrom" list="cities" autocomplete="off" required></div><div><label for="nto">Upto</label><input id="nto" list="cities" autocomplete="off" required></div></div>
+        <label>Vehicle / container <span id="vsel" class="muted"></span></label>
+        <div class="veh" id="veh"></div>
         <label for="nm">Load type</label><select id="nm"><option>Full load (FTL)</option><option>Sharing load (PTL)</option></select>
         <label for="ne">Expected delivery</label><input id="ne" type="date">
         <div class="err" id="nerr"></div><button class="btn primary full" type="submit" id="nb">Create tracking number</button>
-      </form><div id="made"></div></div>
+      </form><div id="made"></div><datalist id="cities"></datalist></div>
     <div>
       <div class="card" id="updCard" hidden><h3>Update shipment</h3>
         <div class="line" style="justify-content:space-between;align-items:center;margin-top:8px"><span class="id" id="uidTxt"></span><span id="ucur"></span></div><p class="muted" id="uinfo"></p>
@@ -22,8 +25,8 @@
           <label for="un">Note for the customer</label><textarea id="un" placeholder="e.g. Crossed toll, on time"></textarea>
           <div class="line" style="margin-top:14px"><button class="btn primary" style="flex:1" type="submit">Post update</button><a class="btn" id="uwa" target="_blank" rel="noopener">WhatsApp customer</a></div><div class="err" id="uerr"></div>
         </form></div>
-      <div class="card"><h3>Shipments</h3>
-        <div class="two" style="margin-top:10px"><input id="q" placeholder="Search number, name, phone" aria-label="Search"><select id="f" aria-label="Filter by status"><option value="">All statuses</option></select></div>
+      <div class="card"><div class="line" style="justify-content:space-between;align-items:center"><h3>Shipments</h3><button class="btn sm" id="csv" type="button">Export CSV</button></div><div class="chips" id="chips"></div>
+        <input id="q" style="margin-top:12px" placeholder="Search number, name, phone" aria-label="Search">
         <div id="list"></div></div>
     </div>
   </div>
@@ -33,21 +36,47 @@
 let me, all = {}, sel = null;
 $("out").onclick = signOut;
 const opts = STAGES.concat(EXCEPTIONS), optHTML = opts.map((s) => `<option>${s}</option>`).join("");
-$("us").innerHTML = optHTML; $("f").innerHTML += optHTML;
+$("us").innerHTML = optHTML; $("cities").innerHTML = CITIES.map((c) => `<option value="${esc(c)}">`).join("");
+$("alang").value = (function () { try { return localStorage.getItem("stl_alang") || "en"; } catch (e) { return "en"; } })();
+$("alang").onchange = () => { try { localStorage.setItem("stl_alang", $("alang").value); } catch (e) {} };
 const waLink = (phone, text) => { const d = String(phone || "").replace(/\D/g, ""); return "https://wa.me/" + (d.length === 10 ? "91" + d : d) + "?text=" + encodeURIComponent(text); };
 requireRole("admin").then(({ user }) => {
-  me = user; $("who").textContent = user.email;
+  me = user; $("who").textContent = user.email; startPeople();
   db.ref("shipments").on("value", (s) => { all = s.val() || {}; draw(); }, () => { $("list").innerHTML = '<p class="err">Cannot read shipments. Check the database rules and that your account is listed under admins.</p>'; });
 });
+let chip = "all";
+const inChip = (r, k) => k === "all" || (k === "new" && r.status === "Booking received") || (k === "active" && STAGES.indexOf(r.status) > 0 && r.status !== "Delivered") || (k === "issue" && EXCEPTIONS.includes(r.status)) || (k === "done" && r.status === "Delivered");
 function draw() {
-  const q = $("q").value.trim().toLowerCase(), f = $("f").value, rows = Object.values(all);
+  const q = $("q").value.trim().toLowerCase(), rows = Object.values(all);
   $("sAll").textContent = rows.length; $("sDone").textContent = rows.filter((r) => r.status === "Delivered").length;
   $("sAct").textContent = rows.filter((r) => r.status !== "Delivered" && r.status !== "Cancelled").length;
-  const v = rows.filter((r) => (!f || r.status === f) && (!q || [r.id, r.customer, r.phone, r.from, r.upto].join(" ").toLowerCase().includes(q))).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-  $("list").innerHTML = v.length ? v.map((r) => `<div class="row${r.id === sel ? " on" : ""}" data-id="${esc(r.id)}"><div class="mid"><div class="id">${esc(r.id)}</div><div class="ell">${esc(r.customer)} · ${esc(r.from)} → ${esc(r.upto)}</div><div class="muted">${fmt(r.updatedAt)}</div></div>${badge(r.status)}</div>`).join("") : '<p class="muted" style="margin-top:10px">No shipments yet.</p>';
+  $("chips").innerHTML = [["all", "All"], ["new", "New"], ["active", "In progress"], ["issue", "Issues"], ["done", "Delivered"]].map(([k, l]) => `<button type="button" class="chip${chip === k ? " on" : ""}" data-chip="${k}">${l} <b>${rows.filter((r) => inChip(r, k)).length}</b></button>`).join("");
+  const v = rows.filter((r) => inChip(r, chip) && (!q || [r.id, r.customer, r.phone, r.from, r.upto].join(" ").toLowerCase().includes(q))).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  $("list").innerHTML = v.length ? v.map((r) => `<div class="row${r.id === sel ? " on" : ""}" data-id="${esc(r.id)}"><div class="mid"><div class="id">${esc(r.id)}</div><div class="ell">${esc(r.customer)} · ${esc(r.from)} → ${esc(r.upto)}</div><div class="muted">${fmt(r.updatedAt)}${r.source === "website" ? " · " + esc(r.phone) : ""}</div></div>${badge(r.status)}${STAGES.indexOf(r.status) >= 0 && r.status !== "Delivered" ? `<button type="button" class="btn sm nx" data-next="${esc(r.id)}">Next &#9656;</button>` : ""}</div>`).join("") : '<p class="muted" style="margin-top:10px">Nothing here yet.</p>';
 }
-$("q").oninput = draw; $("f").onchange = draw;
-$("list").onclick = (e) => { const r = e.target.closest("[data-id]"); if (r) openShip(r.dataset.id); };
+$("q").oninput = draw;
+$("chips").onclick = (e) => { const b = e.target.closest("[data-chip]"); if (b) { chip = b.dataset.chip; draw(); } };
+$("list").onclick = (e) => {
+  const n = e.target.closest("[data-next]"); if (n) { e.stopPropagation(); quickNext(n.dataset.next, n); return; }
+  const r = e.target.closest("[data-id]"); if (r) openShip(r.dataset.id);
+};
+function postUpdate(id, status, place, note, eta) {
+  const t = "tracking/" + id, s = "shipments/" + id, key = db.ref(t + "/timeline").push().key, u = {};
+  u[s + "/status"] = status; u[s + "/updatedAt"] = TS; u[t + "/status"] = status; u[t + "/updatedAt"] = TS;
+  if (place) u[t + "/place"] = place; if (eta) u[t + "/eta"] = eta;
+  u[t + "/timeline/" + key] = { status, place, note, ts: TS };
+  return db.ref().update(u);
+}
+async function quickNext(id, btn) {      /* one tap: move to the next stage */
+  const r = all[id], i = r ? STAGES.indexOf(r.status) : -1; if (i < 0 || i >= STAGES.length - 1) return;
+  btn.disabled = true; try { await postUpdate(id, STAGES[i + 1], "", "", ""); } catch (er) { alert("Could not update: " + er.message); btn.disabled = false; }
+}
+$("csv").onclick = () => {
+  const cols = ["id", "createdAt", "customer", "phone", "from", "upto", "vehicle", "mode", "status", "updatedAt"], q = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+  const rows = Object.values(all).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  const csv = "\ufeff" + cols.join(",") + "\n" + rows.map((r) => cols.map((c) => q((c === "createdAt" || c === "updatedAt") && r[c] ? new Date(r[c]).toISOString() : r[c])).join(",")).join("\n");
+  const l = document.createElement("a"); l.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); l.download = "shipments-" + new Date().toISOString().slice(0, 10) + ".csv"; l.click();
+};
 function openShip(id) {
   const r = all[id]; if (!r) return; sel = id; $("updCard").hidden = false;
   $("uidTxt").textContent = id; $("ucur").innerHTML = badge(r.status); $("uinfo").textContent = r.customer + " · " + r.phone + " · " + r.from + " → " + r.upto;
@@ -57,32 +86,77 @@ function openShip(id) {
 }
 $("uwa").onclick = () => {
   const r = all[sel]; if (!r) return;
-  $("uwa").href = waLink(r.phone, "Sanwaliya Translinks: shipment " + r.id + " (" + r.from + " to " + r.upto + ") is now: " + $("us").value + ($("up").value.trim() ? " at " + $("up").value.trim() : "") + ". Track at " + location.origin + "/?track=" + r.id);
+  $("uwa").href = waLink(r.phone, waText("update", { id: r.id, from: r.from, upto: r.upto, status: $("us").value, place: $("up").value.trim() }, $("alang").value));
 };
 $("uf").onsubmit = async (e) => {
   e.preventDefault(); if (!sel) return; $("uerr").textContent = "";
-  const status = $("us").value, place = $("up").value.trim(), note = $("un").value.trim(), eta = $("ue").value, t = "tracking/" + sel, s = "shipments/" + sel;
-  const key = db.ref(t + "/timeline").push().key, u = {};
-  u[s + "/status"] = status; u[s + "/updatedAt"] = TS; u[t + "/status"] = status; u[t + "/updatedAt"] = TS;
-  if (place) u[t + "/place"] = place; if (eta) u[t + "/eta"] = eta;
-  u[t + "/timeline/" + key] = { status, place, note, ts: TS };
-  try { await db.ref().update(u); $("uerr").innerHTML = '<span class="ok">Update posted. Customers see it live.</span>'; $("un").value = ""; }
+  try { await postUpdate(sel, $("us").value, $("up").value.trim(), $("un").value.trim(), $("ue").value); $("uerr").innerHTML = '<span class="ok">Update posted. Customers see it live.</span>'; $("un").value = ""; }
   catch (er) { $("uerr").textContent = "Could not save: " + er.message; }
 };
+
+/* ---- customer picker: registered customers + people from earlier shipments ---- */
+let users = {}, dir = {}, picked = null, vehicle = "";
+function startPeople() {
+  db.ref("users").on("value", (s) => { users = s.val() || {}; }, () => {});
+  db.ref("customers").on("value", (s) => { dir = s.val() || {}; }, () => {});
+  db.ref("feedback").on("value", (s) => { const f = Object.values(s.val() || {}); $("sRate").textContent = f.length ? (f.reduce((t, x) => t + x.stars, 0) / f.length).toFixed(1) + " ★" : "–"; $("sRateL").textContent = "Customer rating" + (f.length ? " (" + f.length + ")" : ""); }, () => {});
+}
+function people() {
+  const m = new Map();
+  Object.entries(users).forEach(([uid, u]) => { if (u && u.name) m.set(normPhone(u.phone) || uid, { name: u.name, phone: normPhone(u.phone), uid, kind: "Registered" }); });
+  Object.entries(dir).forEach(([ph, c]) => { if (c && c.name && !m.has(ph)) m.set(ph, { name: c.name, phone: ph, kind: "Previous" }); });
+  Object.values(all).forEach((r) => { if (r.source === "website") return; const ph = normPhone(r.phone); if (r.customer && ph && !m.has(ph)) m.set(ph, { name: r.customer, phone: ph, kind: "Previous" }); });
+  return Array.from(m.values()).sort((a, b) => a.name.localeCompare(b.name));
+}
+let shown = [];
+function suggest() {
+  const q = $("nc").value.trim().toLowerCase(), qd = q.replace(/\D/g, "");
+  if (picked && picked.name.toLowerCase() !== q) unpick();
+  shown = people().filter((p) => !q || p.name.toLowerCase().includes(q) || (qd && p.phone.includes(qd))).slice(0, 8);
+  $("sug").innerHTML = shown.length
+    ? shown.map((p, i) => `<button type="button" class="sugi" data-i="${i}"><b>${esc(p.name)}</b><span>${esc(p.phone)}</span><em class="${p.kind === "Registered" ? "reg" : ""}">${p.kind}</em></button>`).join("")
+    : (q ? '<div class="sugnone">New customer. Type the mobile number below.</div>' : "");
+  $("sug").hidden = !$("sug").innerHTML;
+}
+function pick(p) {
+  picked = p; $("nc").value = p.name; $("np").value = p.phone; $("sug").hidden = true;
+  $("picked").hidden = false; $("picked").innerHTML = "&#10003; Existing customer (" + p.kind.toLowerCase() + "). Mobile filled." + (p.uid ? " Shipment will appear in their account." : "") + ' <a href="#" id="unpick">Change</a>';
+}
+function unpick() { picked = null; $("picked").hidden = true; }
+$("nc").oninput = suggest; $("nc").onfocus = suggest;
+$("sug").onclick = (e) => { const b = e.target.closest("[data-i]"); if (b) pick(shown[+b.dataset.i]); };
+$("picked").onclick = (e) => { if (e.target.id === "unpick") { e.preventDefault(); unpick(); $("np").value = ""; $("nc").focus(); } };
+document.addEventListener("click", (e) => { if (!e.target.closest(".sugwrap")) $("sug").hidden = true; });
+$("np").oninput = () => {      /* typing a known mobile number fills the name */
+  const ph = normPhone($("np").value);
+  if (ph.length === 10 && !picked) { const p = people().find((x) => x.phone === ph); if (p && !$("nc").value.trim()) pick(p); }
+};
+
+/* ---- vehicle list: every option visible ---- */
+const groups = {}; VEHICLES.forEach((v) => (groups[v.cat] = groups[v.cat] || []).push(v));
+$("veh").innerHTML = Object.keys(CATS).filter((k) => groups[k]).map((k) => `<div class="vgroup"><div class="vh">${CATS[k]}</div><div class="vgrid">${groups[k].map((v) => `<button type="button" class="vopt" data-v="${esc(v.select)}"><b>${esc(v.name)}</b><span>${esc(v.payload)}</span></button>`).join("")}</div></div>`).join("")
+  + '<div class="vgroup"><div class="vgrid"><button type="button" class="vopt" data-v="To be assigned"><b>Not decided yet</b><span>Assign later</span></button></div></div>';
+$("veh").onclick = (e) => {
+  const b = e.target.closest(".vopt"); if (!b) return;
+  vehicle = b.dataset.v; document.querySelectorAll(".vopt").forEach((x) => x.classList.toggle("on", x === b)); $("vsel").textContent = "· " + b.querySelector("b").textContent;
+};
+
 $("nf").onsubmit = async (e) => {
   e.preventDefault(); $("nerr").textContent = ""; $("nb").disabled = true;
-  const c = $("nc").value.trim(), p = $("np").value.replace(/\D/g, ""), from = $("nfrom").value.trim(), to = $("nto").value.trim();
-  const veh = $("nv").value.trim() || "To be assigned", mode = $("nm").value, eta = $("ne").value;
-  if (!c || p.length < 10 || !from || !to) { $("nerr").textContent = "Enter name, a valid mobile number, From and Upto."; $("nb").disabled = false; return; }
+  const c = $("nc").value.trim(), p = normPhone($("np").value), from = $("nfrom").value.trim(), to = $("nto").value.trim(), mode = $("nm").value, eta = $("ne").value;
+  const bad = !c ? "Enter the customer name." : !/^[6-9]\d{9}$/.test(p) ? "Enter a valid 10-digit mobile number." : (!from || !to) ? "Enter From and Upto." : !vehicle ? "Select a vehicle." : "";
+  if (bad) { $("nerr").textContent = bad; $("nb").disabled = false; return; }
   try {
-    const id = await nextTrackingId();
-    const key = db.ref("tracking/" + id + "/timeline").push().key, u = {};
-    u["shipments/" + id] = { id, customer: c, phone: p, from, upto: to, vehicle: veh, mode, status: "Booking received", createdAt: TS, updatedAt: TS, createdBy: me.uid };
-    u["tracking/" + id] = { id, route: from + " → " + to, vehicle: veh, mode, status: "Booking received", eta, place: from, updatedAt: TS, timeline: { [key]: { status: "Booking received", place: from, note: "Booking registered", ts: TS } } };
+    const id = await nextTrackingId(), key = db.ref("tracking/" + id + "/timeline").push().key, u = {};
+    const rec = { id, customer: c, phone: p, from, upto: to, vehicle, mode, status: "Booking received", createdAt: TS, updatedAt: TS, createdBy: me.uid };
+    if (picked && picked.uid) { rec.ownerUid = picked.uid; u["userShipments/" + picked.uid + "/" + id] = true; }
+    u["shipments/" + id] = rec;
+    u["customers/" + p] = { name: c, phone: p, updatedAt: TS };      /* remembered for next time */
+    u["tracking/" + id] = { id, route: from + " → " + to, vehicle, mode, status: "Booking received", eta, place: from, updatedAt: TS, timeline: { [key]: { status: "Booking received", place: from, note: "Booking registered", ts: TS } } };
     await db.ref().update(u);
-    const msg = "Sanwaliya Translinks: your booking is registered. Tracking number: " + id + ". Route: " + from + " to " + to + ". Track at " + location.origin + "/?track=" + id;
-    $("made").innerHTML = '<div class="created"><b>Created: <span class="id">' + id + '</span></b><p class="muted" style="margin:6px 0 10px">Send this number to the customer.</p><a class="btn sm" target="_blank" rel="noopener" href="' + waLink(p, msg) + '">Send on WhatsApp</a></div>';
-    $("nf").reset();
+    const msg = waText("created", { id, from, upto: to }, $("alang").value);
+    $("made").innerHTML = '<div class="created"><b>Created: <span class="id">' + id + '</span></b><p class="muted" style="margin:6px 0 10px">' + (picked && picked.uid ? "Also added to the customer's account. " : "") + 'Send this number to the customer.</p><a class="btn sm" target="_blank" rel="noopener" href="' + waLink(p, msg) + '">Send on WhatsApp</a></div>';
+    $("nf").reset(); unpick(); vehicle = ""; $("vsel").textContent = ""; document.querySelectorAll(".vopt").forEach((x) => x.classList.remove("on"));
   } catch (er) { $("nerr").textContent = "Could not save: " + er.message; }
   $("nb").disabled = false;
 };
