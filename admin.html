@@ -57,7 +57,7 @@ function openShip(id) {
 }
 $("uwa").onclick = () => {
   const r = all[sel]; if (!r) return;
-  $("uwa").href = waLink(r.phone, "Sanwaliya Translinks: shipment " + r.id + " (" + r.from + " to " + r.upto + ") is now: " + $("us").value + ($("up").value.trim() ? " at " + $("up").value.trim() : "") + ". Track at " + location.origin + "/");
+  $("uwa").href = waLink(r.phone, "Sanwaliya Translinks: shipment " + r.id + " (" + r.from + " to " + r.upto + ") is now: " + $("us").value + ($("up").value.trim() ? " at " + $("up").value.trim() : "") + ". Track at " + location.origin + "/?track=" + r.id);
 };
 $("uf").onsubmit = async (e) => {
   e.preventDefault(); if (!sel) return; $("uerr").textContent = "";
@@ -75,12 +75,12 @@ $("nf").onsubmit = async (e) => {
   const veh = $("nv").value.trim() || "To be assigned", mode = $("nm").value, eta = $("ne").value;
   if (!c || p.length < 10 || !from || !to) { $("nerr").textContent = "Enter name, a valid mobile number, From and Upto."; $("nb").disabled = false; return; }
   try {
-    let id; for (let k = 0; k < 4; k++) { id = newTrackingId(); if (!(await db.ref("tracking/" + id).once("value")).exists()) break; }
+    const id = await nextTrackingId();
     const key = db.ref("tracking/" + id + "/timeline").push().key, u = {};
     u["shipments/" + id] = { id, customer: c, phone: p, from, upto: to, vehicle: veh, mode, status: "Booking received", createdAt: TS, updatedAt: TS, createdBy: me.uid };
     u["tracking/" + id] = { id, route: from + " → " + to, vehicle: veh, mode, status: "Booking received", eta, place: from, updatedAt: TS, timeline: { [key]: { status: "Booking received", place: from, note: "Booking registered", ts: TS } } };
     await db.ref().update(u);
-    const msg = "Sanwaliya Translinks: your booking is registered. Tracking number: " + id + ". Route: " + from + " to " + to + ". Track at " + location.origin + "/";
+    const msg = "Sanwaliya Translinks: your booking is registered. Tracking number: " + id + ". Route: " + from + " to " + to + ". Track at " + location.origin + "/?track=" + id;
     $("made").innerHTML = '<div class="created"><b>Created: <span class="id">' + id + '</span></b><p class="muted" style="margin:6px 0 10px">Send this number to the customer.</p><a class="btn sm" target="_blank" rel="noopener" href="' + waLink(p, msg) + '">Send on WhatsApp</a></div>';
     $("nf").reset();
   } catch (er) { $("nerr").textContent = "Could not save: " + er.message; }
