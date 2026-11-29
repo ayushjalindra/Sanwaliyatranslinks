@@ -42,3 +42,44 @@ body.admin .pbar{background:#14161A;color:#ECEDEF;border-bottom:3px solid var(--
 body.admin .pbar .btn{background:transparent;color:#ECEDEF;border-color:#3A3D44}
 .created{border:1px dashed var(--accent);border-radius:10px;padding:12px;margin-top:14px}
 @media(max-width:860px){body.admin .grid>:last-child{order:-1}}
+
+/* ===== Login page: brand panel with motion + attractive sign-in ===== */
+.lg-shell{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr}
+.lg-art{position:relative;overflow:hidden;background:#131416;color:#ECEDEF;padding:44px 48px 110px;display:flex;flex-direction:column;gap:30px}
+.lg-art:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 80%);mask-image:linear-gradient(180deg,#000,transparent 80%);animation:lgPan 24s linear infinite}
+@keyframes lgPan{to{background-position:0 44px,44px 0}}
+.lg-brand{position:relative;display:flex;align-items:center;gap:12px}.lg-brand small{display:block;font:600 .6rem "IBM Plex Mono",monospace;letter-spacing:.34em;color:#E2682B;margin-top:2px}
+.lg-hero{position:relative;font-size:clamp(2.4rem,4.6vw,3.9rem);text-transform:uppercase;letter-spacing:.01em;animation:lgUp .8s .1s both}.lg-hero em{font-style:normal;color:#E2682B}
+.lg-card{position:relative;width:min(340px,100%);padding:16px 18px;border:1px solid #34363B;border-radius:12px;background:#1B1C1F;animation:lgUp .8s .3s both,lgFloat 6s 1.2s ease-in-out infinite}
+.lg-row{display:flex;justify-content:space-between;align-items:center;gap:10px}.lg-card .id{color:#B2B5BA}
+.lg-stat{position:relative;display:block;width:150px;height:24px}
+.lg-stat i{position:absolute;right:0;top:0;font-style:normal;font-size:.78rem;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(226,104,43,.18);color:#F08A55;opacity:0;white-space:nowrap;animation:lgCycle 12s infinite;animation-delay:calc(var(--n)*3s)}
+@keyframes lgCycle{0%{opacity:0;transform:translateY(6px)}4%,22%{opacity:1;transform:none}26%,100%{opacity:0}}
+.lg-route{margin:10px 0;font:700 1.35rem "Barlow Condensed";letter-spacing:.03em}
+.lg-bar{height:6px;border-radius:6px;background:#2C2E33;overflow:hidden}.lg-bar b{display:block;height:100%;background:#E2682B;border-radius:6px;animation:lgBar 12s infinite}
+@keyframes lgBar{0%{width:6%}22%{width:30%}47%{width:62%}72%,96%{width:100%}100%{width:6%}}
+@keyframes lgFloat{50%{transform:translateY(-6px)}}@keyframes lgUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.lg-road{position:absolute;left:0;right:0;bottom:0;height:74px;background:#0D0E10;overflow:hidden}
+.lg-road:before{content:"";position:absolute;left:0;right:0;bottom:12px;height:3px;background:repeating-linear-gradient(90deg,rgba(226,104,43,.8) 0 26px,transparent 26px 52px);animation:lgLane .9s linear infinite}
+@keyframes lgLane{to{background-position:-52px 0}}
+.lg-truck{position:absolute;left:0;bottom:20px;width:112px;height:47px;animation:lgDrive 13s linear infinite;filter:drop-shadow(0 4px 4px rgba(0,0,0,.5))}
+.lg-truck.b{width:76px;height:32px;opacity:.55;animation-duration:21s;animation-delay:-8s}
+.lg-truck svg{width:100%;height:100%}.lg-truck svg>g:last-child .wheel,.wheel{animation:lgSpin .55s linear infinite}
+@keyframes lgDrive{from{transform:translateX(-140px)}to{transform:translateX(112vw)}}@keyframes lgSpin{to{transform:rotate(360deg)}}
+.lg-form{display:grid;place-items:center;padding:32px 20px;background:var(--bg)}
+.lg-panel{width:min(410px,100%);animation:lgUp .7s .15s both}
+.lg-panel h1{font-size:2.4rem;text-transform:uppercase;letter-spacing:.01em}
+.lg-field{position:relative}.lg-field svg{position:absolute;left:14px;top:50%;width:19px;height:19px;transform:translateY(-50%);fill:none;stroke:var(--ink2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;transition:stroke .2s}
+.lg-field input{height:52px;padding:0 64px 0 44px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);transition:border-color .2s,box-shadow .2s}
+.lg-field:focus-within svg{stroke:var(--accent)}.lg-field input:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
+.lg-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);height:34px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--ink2);font-weight:600;font-size:.82rem;cursor:pointer}.lg-eye:hover{color:var(--accent)}
+.lg-btn{position:relative;overflow:hidden;width:100%;height:56px;margin-top:20px;border:0;border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;font:700 1rem Hind,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink);
+ background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 82%,#fff),var(--accent) 55%,color-mix(in srgb,var(--accent) 88%,#000));box-shadow:0 16px 30px -12px color-mix(in srgb,var(--accent) 75%,transparent),inset 0 1px 0 rgba(255,255,255,.4);transition:transform .2s,box-shadow .2s}
+.lg-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+.lg-btn:hover{transform:translateY(-2px);box-shadow:0 20px 34px -12px color-mix(in srgb,var(--accent) 85%,transparent),inset 0 1px 0 rgba(255,255,255,.4)}.lg-btn:hover svg{transform:translateX(6px)}.lg-btn:active{transform:translateY(1px)}
+.lg-btn:after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(105deg,transparent,rgba(255,255,255,.5),transparent);animation:lgShine 3.6s 1s infinite}@keyframes lgShine{0%,60%{left:-80px}100%{left:110%}}
+.lg-btn.busy svg{display:none}.lg-btn.busy:before{content:"";width:20px;height:20px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:lgSpin .7s linear infinite}
+.lg-links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:18px 0 0;font-size:.92rem}.lg-links a{font-weight:600;text-decoration:none}.lg-links a:hover{text-decoration:underline}
+.lg-back{margin:16px 0 0;font-size:.9rem}.lg-back a{color:var(--ink2);text-decoration:none}
+@media(max-width:860px){.lg-shell{grid-template-columns:1fr}.lg-art{padding:26px 20px 100px;gap:14px;min-height:260px}.lg-hero{font-size:1.9rem}.lg-card{display:none}.lg-form{margin-top:-30px;position:relative;z-index:2;border-radius:26px 26px 0 0;padding-top:30px}.lg-panel h1{font-size:2rem}}
+@media(prefers-reduced-motion:reduce){.lg-art:before,.lg-card,.lg-hero,.lg-panel,.lg-truck,.lg-road:before,.lg-btn:after,.lg-bar b,.lg-stat i,.wheel{animation:none!important}.lg-stat i:first-child{opacity:1}}
