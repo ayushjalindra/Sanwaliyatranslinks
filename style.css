@@ -1142,3 +1142,11 @@ html { scroll-padding-top: calc(var(--hdr) + 16px); }
 [data-theme="dark"] .visitor-badge { border-radius: 8px; }
 [data-theme="dark"] .india-outline { filter: none; }
 [data-theme="dark"] .ph::before, [data-theme="dark"] .fleet-photo, [data-theme="dark"] .process-photo { background-color: var(--surface-2); }
+/* ===== Live tracking (replaces the demo) ===== */
+.tracker-readout[hidden] { display: none; }
+.trk-msg { min-height: 1.4em; margin: 0; font-size: .92rem; color: var(--ink-2); }
+.trk-msg.bad { color: #C0392B; } [data-theme="dark"] .trk-msg.bad { color: #F0786B; }
+.telemetry-cell .status.good { color: #1F8A4C; } .telemetry-cell .status.warn { color: #B7791F; } .telemetry-cell .status.bad { color: #C0392B; }
+.trk-latest { margin: 0 4px 20px; padding: 12px 16px; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-size: .92rem; }
+.trk-latest:empty { display: none; }
+@media (max-width: 680px) { .tracker-controls form { width: 100%; } .tracking-bar input { width: 100%; flex: 1; min-width: 0; } }
