@@ -6,6 +6,16 @@
   <title>Sanwaliya Translinks — Full Load &amp; Sharing Load Freight Across India</title>
   <meta name="description" content="Sanwaliya Translinks provides Full Load Truck (FTL) and Sharing Load (PTL) commercial transportation across 28 States and 8 Union Territories of India." />
   <meta name="theme-color" content="#0B1424" />
+  <link rel="canonical" href="https://sanwaliyatranslinks.tech/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Sanwaliya Translinks" />
+  <meta property="og:title" content="Sanwaliya Translinks | Full Load &amp; Sharing Load Freight Across India" />
+  <meta property="og:description" content="Full Load (FTL) and Sharing Load (PTL) trucks across 28 states and 8 union territories. Book online and track every shipment live." />
+  <meta property="og:url" content="https://sanwaliyatranslinks.tech/" />
+  <meta property="og:image" content="https://sanwaliyatranslinks.tech/images/hero-highway.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "name": "Sanwaliya Translinks", "url": "https://sanwaliyatranslinks.tech/", "logo": "https://sanwaliyatranslinks.tech/images/logo.png", "email": "sanwaliyatranslinks@gmail.com", "telephone": "+916350624065", "areaServed": "IN", "sameAs": ["https://www.linkedin.com/company/sanwaliya-translinks", "https://www.instagram.com/sanwaliyatranslinks"]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I book a truck?", "acceptedAnswer": {"@type": "Answer", "text": "Fill in the booking form at the top of the page with your route, vehicle and pickup date, then send it to our dispatch desk on WhatsApp or email. You receive a tracking number for your shipment."}}, {"@type": "Question", "name": "How do I track my shipment?", "acceptedAnswer": {"@type": "Answer", "text": "Enter your tracking number (for example STL0001) in the Tracking section. No login is needed, and the page updates live whenever our dispatch desk posts a new status."}}, {"@type": "Question", "name": "What is the difference between Full Load and Sharing Load?", "acceptedAnswer": {"@type": "Answer", "text": "Full Load (FTL) books a whole vehicle for your cargo, point to point. Sharing Load (PTL) lets you use only the space you need while other consignments travel on the same corridor."}}, {"@type": "Question", "name": "Which vehicles do you offer?", "acceptedAnswer": {"@type": "Answer", "text": "Vehicles range from 1-tonne pickups to 55-tonne tractor-trailers: closed containers, open-body lorries, flatbeds and heavy trailers. See the Fleet section for sizes and payloads."}}, {"@type": "Question", "name": "Do you cover all of India?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. We run commercial transport across 28 states and 8 union territories on an All India Permit."}}, {"@type": "Question", "name": "Which documents are issued?", "acceptedAnswer": {"@type": "Answer", "text": "A Lorry Receipt (LR) is issued for every consignment, aligned with the GST e-way bill where it applies."}}, {"@type": "Question", "name": "I own a truck. How do I attach it?", "acceptedAnswer": {"@type": "Answer", "text": "Use the Attach Your Truck tab, tell us where your vehicle is and where you want to go next, and we contact you when a matching load is available on that route."}}, {"@type": "Question", "name": "Can I keep all my shipments in one place?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Create a free account from the Login button to save your shipments, follow them live and rate your deliveries."}}]}]}</script>
+  
   <link rel="icon" href="images/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -91,7 +101,6 @@
         <a href="#tracking" data-i18n="nav_track">Tracking</a>
         <a href="#leadership" data-i18n="nav_team">Leadership</a>
         <a href="#connect" data-i18n="nav_connect">Connect</a>
-        <a href="login.html">Login</a>
         <a href="#booking-desk" class="btn btn-primary nav-cta" data-i18n="nav_cta">Book a Truck</a>
       </nav>
 
@@ -101,6 +110,7 @@
           <svg class="icon theme-icon-moon" aria-hidden="true"><use href="#i-moon" /></svg>
           <svg class="icon theme-icon-sun" aria-hidden="true"><use href="#i-sun" /></svg>
         </button>
+        <a href="login.html" class="login-btn" aria-label="Login"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span data-i18n="nav_login">Login</span></a>
         <a href="#booking-desk" class="btn btn-primary btn-sm" data-i18n="nav_cta">Book a Truck</a>
         <button id="mobileMenuBtn" class="icon-btn menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
           <span></span><span></span><span></span>
@@ -475,7 +485,9 @@
               <div class="highway-track"><div class="highway-fill" id="trkProgressFill" style="width:0%"></div></div>
               <div class="highway-marker" id="trkTruckIcon" style="left:0%"><svg><use href="#i-truck" /></svg></div>
             </div>
+            <div class="trk-map" id="trkMap" hidden></div>
             <p class="trk-latest" id="trkLatest"></p>
+            <div class="trk-actions"><button type="button" id="trkShare">Share on WhatsApp</button><button type="button" id="trkCopy">Copy link</button><span id="trkAgo"></span></div>
             <div class="milestone-grid" id="trkMilestones"></div>
           </div>
         </div>
@@ -497,6 +509,22 @@
     </section>
 
     <!-- ================= CONNECT ================= -->
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-head reveal"><div><span class="eyebrow">Questions</span><h2 class="section-title">Frequently asked questions</h2></div></div>
+        <div class="faq reveal">
+          <details class="faq-item"><summary>How do I book a truck?</summary><p>Fill in the booking form at the top of the page with your route, vehicle and pickup date, then send it to our dispatch desk on WhatsApp or email. You receive a tracking number for your shipment.</p></details>
+          <details class="faq-item"><summary>How do I track my shipment?</summary><p>Enter your tracking number (for example STL0001) in the Tracking section. No login is needed, and the page updates live whenever our dispatch desk posts a new status.</p></details>
+          <details class="faq-item"><summary>What is the difference between Full Load and Sharing Load?</summary><p>Full Load (FTL) books a whole vehicle for your cargo, point to point. Sharing Load (PTL) lets you use only the space you need while other consignments travel on the same corridor.</p></details>
+          <details class="faq-item"><summary>Which vehicles do you offer?</summary><p>Vehicles range from 1-tonne pickups to 55-tonne tractor-trailers: closed containers, open-body lorries, flatbeds and heavy trailers. See the Fleet section for sizes and payloads.</p></details>
+          <details class="faq-item"><summary>Do you cover all of India?</summary><p>Yes. We run commercial transport across 28 states and 8 union territories on an All India Permit.</p></details>
+          <details class="faq-item"><summary>Which documents are issued?</summary><p>A Lorry Receipt (LR) is issued for every consignment, aligned with the GST e-way bill where it applies.</p></details>
+          <details class="faq-item"><summary>I own a truck. How do I attach it?</summary><p>Use the Attach Your Truck tab, tell us where your vehicle is and where you want to go next, and we contact you when a matching load is available on that route.</p></details>
+          <details class="faq-item"><summary>Can I keep all my shipments in one place?</summary><p>Yes. Create a free account from the Login button to save your shipments, follow them live and rate your deliveries.</p></details>
+        </div>
+      </div>
+    </section>
+
     <section class="section section-alt" id="connect">
       <div class="container">
         <div class="section-head reveal">
