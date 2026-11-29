@@ -83,3 +83,24 @@ body.admin .pbar .btn{background:transparent;color:#ECEDEF;border-color:#3A3D44}
 .lg-back{margin:16px 0 0;font-size:.9rem}.lg-back a{color:var(--ink2);text-decoration:none}
 @media(max-width:860px){.lg-shell{grid-template-columns:1fr}.lg-art{padding:26px 20px 100px;gap:14px;min-height:260px}.lg-hero{font-size:1.9rem}.lg-card{display:none}.lg-form{margin-top:-30px;position:relative;z-index:2;border-radius:26px 26px 0 0;padding-top:30px}.lg-panel h1{font-size:2rem}}
 @media(prefers-reduced-motion:reduce){.lg-art:before,.lg-card,.lg-hero,.lg-panel,.lg-truck,.lg-road:before,.lg-btn:after,.lg-bar b,.lg-stat i,.wheel{animation:none!important}.lg-stat i:first-child{opacity:1}}
+
+/* customer picker + vehicle list + mobile field */
+.sugwrap{position:relative}.sug{position:absolute;left:0;right:0;top:100%;z-index:20;margin-top:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 16px 32px -14px rgba(0,0,0,.4);max-height:290px;overflow:auto}
+.sugi{display:flex;width:100%;align-items:center;gap:8px;padding:10px 12px;border:0;background:transparent;color:var(--ink);text-align:left;cursor:pointer}.sugi:hover{background:var(--bg)}
+.sugi b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sugi span{font:500 .8rem "IBM Plex Mono",monospace;color:var(--ink2)}
+.sugi em{font-style:normal;font-size:.68rem;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--ink2)}.sugi em.reg{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+.sugnone{padding:12px;font-size:.88rem;color:var(--ink2)}.picked{margin-top:8px;font-size:.85rem;color:var(--ok)}
+.vgroup{margin-top:10px}.vh{font:600 .68rem "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);margin-bottom:6px}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vopt{display:flex;flex-direction:column;gap:2px;text-align:left;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:56px}
+.vopt b{font-size:.84rem;line-height:1.2}.vopt span{font-size:.75rem;color:var(--ink2)}.vopt:hover{border-color:var(--accent)}
+.vopt.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--bg));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.lg-field.cc input{padding-left:82px}.lg-cc{position:absolute;left:44px;top:50%;transform:translateY(-50%);font-weight:600;color:var(--ink2);pointer-events:none}
+
+/* admin chips, stats, stars, print */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{height:34px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font-size:.85rem;font-weight:600;cursor:pointer}
+.chip b{margin-left:4px;color:var(--accent)}.chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.chip.on b{color:inherit}
+.stats{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}.row .nx{flex:none}
+.stars button{background:none;border:0;font-size:2rem;line-height:1;color:var(--line-strong);cursor:pointer;padding:0 2px}.stars button.on{color:#E8A317}
+@media print{body *{visibility:hidden}#viewCard,#viewCard *{visibility:visible}#viewCard{position:absolute;left:0;top:0;width:100%;border:0}#save,#printBtn,.rate,#rate{display:none!important}}
