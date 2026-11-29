@@ -5,7 +5,7 @@
   <div class="grid">
     <div>
       <div class="card"><h3>Track a shipment</h3>
-        <form id="tf" class="line" style="margin-top:12px" novalidate><input id="tid" placeholder="STL-2611-K7M4Q" autocapitalize="characters" autocomplete="off" aria-label="Tracking number"><button class="btn primary" type="submit">Track</button></form>
+        <form id="tf" class="line" style="margin-top:12px" novalidate><input id="tid" placeholder="STL0001" autocapitalize="characters" autocomplete="off" aria-label="Tracking number"><button class="btn primary" type="submit">Track</button></form>
         <div class="err" id="terr"></div></div>
       <div class="card"><h3>My shipments</h3><div id="mine"><p class="muted">Nothing saved yet. Track a shipment and press "Save to my shipments".</p></div></div>
       <a class="btn primary full" href="index.html#booking-desk">Book a new truck</a>
@@ -24,8 +24,8 @@ requireRole("user").then(({ user }) => {
   const t = new URLSearchParams(location.search).get("track"); if (t) { $("tid").value = t; track(t); }
 });
 function track(raw) {
-  const id = raw.trim().toUpperCase(); $("terr").textContent = "";
-  if (!ID_RE.test(id)) { $("terr").textContent = "That doesn't look like a tracking number. Example: STL-2611-K7M4Q"; return; }
+  const id = normId(raw); $("terr").textContent = "";
+  if (!ID_RE.test(id)) { $("terr").textContent = "That doesn't look like a tracking number. Example: STL0001"; return; }
   if (stop) stop(); $("res").innerHTML = '<p class="muted">Looking up...</p>';
   const ref = db.ref("tracking/" + id), cb = ref.on("value", (s) => {
     const r = s.val();
