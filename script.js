@@ -308,6 +308,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initTrucks();
   initNavSpy();
   initCallButton();
+  initAuthButton();
   initVisitorStats();
   $("yearNow").textContent = new Date().getFullYear();
 });
@@ -1165,8 +1166,44 @@ async function saveWebsiteBooking(b) {
     const id = "STL" + String(c.snapshot.val()).padStart(4, "0");
     const key = db.ref("tracking/" + id + "/timeline").push().key, u = {};
     u["shipments/" + id] = { id, customer: "Website booking", phone: b.phone, from: b.from, upto: b.upto, vehicle: b.vehicle, mode: b.mode, pickup: b.pickup || "", status: "Booking received", source: "website", createdAt: TS, updatedAt: TS };
+    const cu = window.firebase && firebase.auth && firebase.auth().currentUser;
+    if (cu) { u["shipments/" + id].ownerUid = cu.uid; u["shipments/" + id].customer = cu.displayName || "Website booking"; u["userShipments/" + cu.uid + "/" + id] = true; }
     u["tracking/" + id] = { id, route: b.from + " → " + b.upto, vehicle: b.vehicle, mode: b.mode, status: "Booking received", eta: "", place: b.from, updatedAt: TS, timeline: { [key]: { status: "Booking received", place: b.from, note: "Booking received from website", ts: TS } } };
     await db.ref().update(u);
     return id;
   } catch (e) { return null; }     /* any failure: the WhatsApp / email hand-off still works as before */
+}
+
+/* ================= SIGNED-IN NAME IN THE HEADER ================= */
+function initAuthButton() {
+  const login = document.querySelector(".login-btn"); if (!login) return;
+  let tries = 0;
+  const start = () => {
+    if (!window.firebase || !firebase.auth) return;
+    if (!firebase.apps.length) { if (tries++ < 24) setTimeout(start, 250); return; }
+    const auth = firebase.auth(), db = firebase.database();
+    const box = document.createElement("div"); box.className = "acct"; box.hidden = true;
+    box.innerHTML = '<button type="button" class="login-btn is-user" id="acctBtn" aria-haspopup="true" aria-expanded="false"><span class="acct-av"></span><span class="acct-name"></span><svg class="acct-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="acct-menu" id="acctMenu" hidden><div class="acct-who"></div><a id="acctGo" href="account.html">My shipments</a><button type="button" id="acctOut">Sign out</button></div>';
+    login.insertAdjacentElement("afterend", box);
+    const btn = box.querySelector("#acctBtn"), menu = box.querySelector("#acctMenu");
+    const close = () => { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+    btn.onclick = (e) => { e.stopPropagation(); const open = menu.hidden; menu.hidden = !open; btn.setAttribute("aria-expanded", String(open)); };
+    document.addEventListener("click", (e) => { if (!box.contains(e.target)) close(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+    box.querySelector("#acctOut").onclick = () => auth.signOut();
+    auth.onAuthStateChanged((u) => {
+      if (!u) { box.hidden = true; login.style.display = ""; close(); return; }
+      const name = (u.displayName || (u.email || "").split("@")[0] || "Account").trim(), first = name.split(/\s+/)[0];
+      box.querySelector(".acct-av").textContent = first.charAt(0).toUpperCase();
+      box.querySelector(".acct-name").textContent = first;
+      box.querySelector(".acct-who").textContent = u.email || name;
+      login.style.display = "none"; box.hidden = false;
+      db.ref("admins/" + u.uid).once("value").then((s) => {
+        const go = box.querySelector("#acctGo");
+        if (s.val() === true) { go.href = "admin.html"; go.textContent = "Control room"; } else { go.href = "account.html"; go.textContent = "My shipments"; }
+      }).catch(() => {});
+      db.ref("users/" + u.uid + "/phone").once("value").then((s) => { const ph = s.val(), inp = $("shipperPhone"); if (ph && inp && !inp.value) inp.value = ph; }).catch(() => {});
+    });
+  };
+  start();
 }
