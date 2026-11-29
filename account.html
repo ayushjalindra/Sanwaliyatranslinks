@@ -4,6 +4,8 @@
   <h2 id="hi">Hello</h2><p class="muted" style="margin:4px 0 18px">Track any shipment with its tracking number. Updates appear here live.</p>
   <div class="grid">
     <div>
+      <div class="card" id="phoneCard" hidden><h3>Add your mobile number</h3><p class="muted">We use it to match your bookings to this account.</p>
+        <form id="pf" class="line" style="margin-top:10px" novalidate><input id="pph" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile" aria-label="Mobile number"><button class="btn primary" type="submit">Save</button></form><div class="err" id="perr"></div></div>
       <div class="card"><h3>Track a shipment</h3>
         <form id="tf" class="line" style="margin-top:12px" novalidate><input id="tid" placeholder="STL0001" autocapitalize="characters" autocomplete="off" aria-label="Tracking number"><button class="btn primary" type="submit">Track</button></form>
         <div class="err" id="terr"></div></div>
@@ -15,10 +17,17 @@
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script><script src="portal.js"></script>
 <script>
-let uid, offs = {}, stop = null;
+let uid, offs = {}, stop = null, mineSet = new Set();
 $("out").onclick = signOut;
+$("pf").onsubmit = (e) => {
+  e.preventDefault(); const ph = $("pph").value.replace(/\D/g, "").slice(-10);
+  if (!/^[6-9]\d{9}$/.test(ph)) { $("perr").textContent = "Enter a valid 10-digit mobile number."; return; }
+  const u = auth.currentUser, rec = { name: u.displayName || "", phone: ph, email: u.email || "" }; if (!window.__prof) rec.createdAt = TS;
+  db.ref("users/" + uid).update(rec).then(() => { $("phoneCard").hidden = true; }).catch(() => { $("perr").textContent = "Could not save. Please try again."; });
+};
 requireRole("user").then(({ user }) => {
   uid = user.uid; $("who").textContent = user.displayName || user.email;
+  db.ref("users/" + uid).once("value").then((s) => { window.__prof = s.val(); $("phoneCard").hidden = !!(window.__prof && window.__prof.phone); });
   $("hi").textContent = "Hello" + (user.displayName ? ", " + user.displayName.split(" ")[0] : "");
   db.ref("userShipments/" + uid).on("value", (s) => drawMine(Object.keys(s.val() || {})));
   const t = new URLSearchParams(location.search).get("track"); if (t) { $("tid").value = t; track(t); }
@@ -29,13 +38,30 @@ function track(raw) {
   if (stop) stop(); $("res").innerHTML = '<p class="muted">Looking up...</p>';
   const ref = db.ref("tracking/" + id), cb = ref.on("value", (s) => {
     const r = s.val();
-    $("res").innerHTML = r ? trackingHTML(r) + '<button class="btn sm" id="save" style="margin-top:6px">Save to my shipments</button>' : '<p class="err">No shipment found for this number. Check it and try again.</p>';
-    const b = $("save"); if (b) b.onclick = () => db.ref("userShipments/" + uid + "/" + id).set(true).then(() => { b.textContent = "Saved"; b.disabled = true; });
+    $("res").innerHTML = r ? trackingHTML(r) + '<div class="line" style="margin-top:6px;flex-wrap:wrap"><button class="btn sm" id="save">Save to my shipments</button><button class="btn sm" id="printBtn">Print / save PDF</button></div><div id="rate"></div>' : '<p class="err">No shipment found for this number. Check it and try again.</p>';
+    if (!r) return;
+    const b = $("save"); $("printBtn").onclick = () => window.print();
+    if (mineSet.has(id)) { b.textContent = "Saved"; b.disabled = true; }
+    else b.onclick = () => db.ref("userShipments/" + uid + "/" + id).set(true).then(() => { mineSet.add(id); b.textContent = "Saved"; b.disabled = true; rateBox(id); });
+    if (r.status === "Delivered") rateBox(id);
   });
   stop = () => ref.off("value", cb);
 }
+function rateBox(id) {
+  const box = $("rate"); if (!box) return;
+  if (!mineSet.has(id)) { box.innerHTML = '<p class="muted">Save this shipment to rate your delivery.</p>'; return; }
+  db.ref("feedback/" + id).once("value").then((s) => {
+    const f = s.val(), bx = $("rate"); if (!bx) return;
+    if (f) { bx.innerHTML = '<p class="ok">Thank you! You rated this delivery ' + "★".repeat(f.stars) + "</p>"; return; }
+    bx.innerHTML = '<div class="rate"><h3 style="margin:16px 0 6px">Rate this delivery</h3><div class="stars" id="stars">' + [1, 2, 3, 4, 5].map((n) => '<button type="button" data-s="' + n + '" aria-label="' + n + ' stars">★</button>').join("") + '</div><textarea id="rc" placeholder="Tell us how it went (optional)" maxlength="300"></textarea><button class="btn primary sm" id="rs" style="margin-top:8px" disabled>Send feedback</button><div class="err" id="re"></div></div>';
+    let st = 0;
+    $("stars").onclick = (e) => { const b = e.target.closest("[data-s]"); if (!b) return; st = +b.dataset.s; document.querySelectorAll("#stars button").forEach((x) => x.classList.toggle("on", +x.dataset.s <= st)); $("rs").disabled = false; };
+    $("rs").onclick = () => db.ref("feedback/" + id).set({ stars: st, comment: $("rc").value.trim(), uid, ts: TS }).then(() => rateBox(id)).catch(() => { $("re").textContent = "Could not send feedback. Please try again."; });
+  }).catch(() => {});
+}
 $("tf").onsubmit = (e) => { e.preventDefault(); track($("tid").value); };
 function drawMine(ids) {
+  mineSet = new Set(ids);
   Object.values(offs).forEach((f) => f()); offs = {};
   if (!ids.length) { $("mine").innerHTML = '<p class="muted">Nothing saved yet. Track a shipment and press "Save to my shipments".</p>'; return; }
   $("mine").innerHTML = ids.map((id) => `<div class="row" data-id="${esc(id)}"><div class="mid"><div class="id">${esc(id)}</div><div class="muted ell" id="r-${esc(id)}">Loading...</div></div><span id="b-${esc(id)}"></span><button class="btn sm" data-rm="${esc(id)}" aria-label="Remove">&times;</button></div>`).join("");
