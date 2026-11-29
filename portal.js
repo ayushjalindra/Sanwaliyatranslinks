@@ -12,12 +12,17 @@ const STAGES = ["Booking received", "Confirmed", "Truck assigned", "Loading", "I
 const EXCEPTIONS = ["On hold", "Delayed", "Cancelled"];
 try { document.documentElement.dataset.theme = localStorage.getItem("stl_theme") === "dark" ? "dark" : "light"; } catch (e) {}
 
-function newTrackingId() {
-  const A = "23456789ABCDEFGHJKMNPQRSTUVWXYZ", d = new Date();
-  const r = Array.from(crypto.getRandomValues(new Uint8Array(5)), (x) => A[x % A.length]).join("");
-  return "STL-" + String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, "0") + "-" + r;
+/* Serial tracking numbers: STL0001, STL0002, ... from one counter in the database (never repeats, even with two admins) */
+async function nextTrackingId() {
+  const r = await db.ref("counters/shipment").transaction((n) => (n || 0) + 1);
+  if (!r.committed) throw new Error("Could not allocate a tracking number");
+  return "STL" + String(r.snapshot.val()).padStart(4, "0");
 }
-const ID_RE = /^STL-\d{4}-[A-Z0-9]{5}$/;
+function normId(raw) {
+  const s = String(raw || "").trim().toUpperCase().replace(/\s+/g, ""), m = s.match(/^STL-?(\d{1,9})$/);
+  return m ? "STL" + m[1].padStart(4, "0") : s;
+}
+const ID_RE = /^STL(\d{4,9}|-\d{4}-[A-Z0-9]{5})$/;
 const isAdmin = (uid) => db.ref("admins/" + uid).once("value").then((s) => s.val() === true).catch(() => false);
 const fmt = (ts) => ts ? new Date(ts).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
 const tone = (s) => s === "Delivered" ? "good" : s === "Cancelled" ? "bad" : (s === "Delayed" || s === "On hold") ? "warn" : "";
