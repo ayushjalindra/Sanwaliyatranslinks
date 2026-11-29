@@ -198,7 +198,7 @@ const LEADERSHIP = [
 /* ================= 7. ENGLISH / HINDI ================= */
 const I18N = {
   en: {
-    nav_book: "Booking", nav_services: "Services", nav_fleet: "Fleet", nav_network: "Network", nav_process: "Process", nav_track: "Tracking", nav_team: "Leadership", nav_connect: "Connect", nav_cta: "Book a Truck",
+    nav_book: "Booking", nav_services: "Services", nav_fleet: "Fleet", nav_network: "Network", nav_process: "Process", nav_track: "Tracking", nav_team: "Leadership", nav_connect: "Connect", nav_login: "Login", nav_cta: "Book a Truck",
     hero_kicker: "All-India commercial transportation",
     hero_title: "Moving India's Freight.<br />Connecting Businesses.",
     hero_desc: "Dedicated Full Load Trucks (FTL) and consolidated Sharing Loads (PTL) running across India's national highways, ports and industrial corridors.",
@@ -233,7 +233,7 @@ const I18N = {
     cta_title: "Move your next load across India with confidence.", cta_wa: "WhatsApp dispatch desk"
   },
   hi: {
-    nav_book: "बुकिंग", nav_services: "सेवाएं", nav_fleet: "फ्लीट", nav_network: "नेटवर्क", nav_process: "प्रक्रिया", nav_track: "ट्रैकिंग", nav_team: "नेतृत्व", nav_connect: "जुड़ें", nav_cta: "ट्रक बुक करें",
+    nav_book: "बुकिंग", nav_services: "सेवाएं", nav_fleet: "फ्लीट", nav_network: "नेटवर्क", nav_process: "प्रक्रिया", nav_track: "ट्रैकिंग", nav_team: "नेतृत्व", nav_connect: "जुड़ें", nav_login: "लॉगिन", nav_cta: "ट्रक बुक करें",
     hero_kicker: "ऑल-इंडिया कमर्शियल ट्रांसपोर्ट",
     hero_title: "भारत का माल परिवहन।<br />व्यापार को जोड़ती सेवा।",
     hero_desc: "भारत के राष्ट्रीय राजमार्गों, बंदरगाहों और औद्योगिक कॉरिडोर पर फुल लोड ट्रक (FTL) और शेयरिंग लोड (PTL) परिवहन।",
@@ -307,6 +307,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initCounters();
   initTrucks();
   initNavSpy();
+  initCallButton();
   initVisitorStats();
   $("yearNow").textContent = new Date().getFullYear();
 });
@@ -483,7 +484,7 @@ function initBookingForms() {
     [f.value, u.value] = [u.value, f.value];
   });
 
-  $("shipperTab").addEventListener("submit", (e) => {
+  $("shipperTab").addEventListener("submit", async (e) => {
     e.preventDefault();
     const phone = $("shipperPhone").value.trim();
     if (!validPhone(phone)) {
@@ -501,14 +502,19 @@ function initBookingForms() {
       const pk = $("cargoPackages").value.trim() || "Packages to be confirmed";
       detailValue = `${wt} · ${pk} · ${$("cargoMaterial").value}`;
     }
-    openHandoff("Freight booking summary", "New Freight Booking Request — Sanwaliya Translinks", [
+    const rows = [
       ["Load mode", loadMode],
       ["From", $("fromCity").value.trim()],
       ["Upto", $("uptoCity").value.trim()],
       [detailLabel, detailValue],
       ["Pickup date", $("pickupDate").value],
       ["Contact phone", phone]
-    ]);
+    ];
+    const btn = e.submitter; if (btn) btn.disabled = true;
+    const id = await saveWebsiteBooking({ phone, from: $("fromCity").value.trim(), upto: $("uptoCity").value.trim(), vehicle: detailValue, mode: loadMode, pickup: $("pickupDate").value });
+    if (btn) btn.disabled = false;
+    if (id) rows.unshift(["Tracking number", id]);
+    openHandoff("Freight booking summary", "New Freight Booking Request — Sanwaliya Translinks", rows, id);
   });
 
   $("truckerTab").addEventListener("submit", (e) => {
@@ -533,12 +539,17 @@ function initBookingForms() {
 }
 
 /* ---------- Hand-off modal ---------- */
-function openHandoff(heading, subject, rows) {
+function openHandoff(heading, subject, rows, trackId) {
   $("modalTitle").textContent = heading;
   $("modalDetails").innerHTML = rows
     .map(([k, v]) => `<div class="modal-row"><span>${escapeHtml(k)}</span><strong>${escapeHtml(v)}</strong></div>`)
     .join("");
   lastSummary = [subject, "", ...rows.map(([k, v]) => `${k}: ${v}`)].join("\n");
+  const oldTrack = document.getElementById("modalTrack"); if (oldTrack) oldTrack.remove();
+  if (trackId) {
+    $("modalDetails").insertAdjacentHTML("afterend", `<div id="modalTrack" class="modal-track"><p>Your tracking number is <strong>${escapeHtml(trackId)}</strong>. Keep it to follow this shipment live.</p><button type="button" class="btn btn-primary btn-sm" id="trackNowBtn">Track now</button></div>`);
+    $("trackNowBtn").onclick = () => { closeModal(); $("lrInput").value = trackId; lookupShipment(trackId); $("tracking").scrollIntoView({ behavior: "smooth" }); };
+  }
 
   setChannel($("whatsappConfirmLink"), whatsappUrl(lastSummary), "WhatsApp number");
   const mail = SITE_CONFIG.DISPATCH_EMAIL.trim();
@@ -862,6 +873,8 @@ function trackMsg(text, bad) { const el = $("trkMsg"); el.textContent = text || 
 
 function initTracker() {
   $("trackForm").addEventListener("submit", (e) => { e.preventDefault(); lookupShipment($("lrInput").value); });
+  $("trkShare").addEventListener("click", () => { const id = $("trkId").textContent; window.open("https://wa.me/?text=" + encodeURIComponent("Track Sanwaliya Translinks shipment " + id + ": " + location.origin + "/?track=" + id + "#tracking"), "_blank", "noopener"); });
+  $("trkCopy").addEventListener("click", async () => { const id = $("trkId").textContent; try { await navigator.clipboard.writeText(location.origin + "/?track=" + id + "#tracking"); showToast("Tracking link copied."); } catch (e) { showToast("Could not copy. Please copy the address bar link."); } });
   const q = new URLSearchParams(location.search).get("track");   /* shareable link: yoursite/?track=STL0001 */
   if (q) { $("lrInput").value = q; setTimeout(() => { lookupShipment(q); $("tracking").scrollIntoView({ behavior: "smooth" }); }, 900); }
 }
@@ -900,7 +913,43 @@ function paintShipment(r) {
     const detail = hit ? escapeHtml([hit.place, hit.note].filter(Boolean).join(" · ")) + " · " + trackTime(hit.ts) : "Pending";
     return `<div class="milestone ${done ? "done" : ""}"><small>Stage ${i + 1} · ${done ? "Completed" : "Upcoming"}</small><strong>${escapeHtml(st)}</strong><span>${detail}</span></div>`;
   }).join("");
+  $("trkAgo").textContent = r.updatedAt ? "Updated " + agoText(r.updatedAt) : "";
+  try { renderTrackMap(r, pct); } catch (e) { $("trkMap").hidden = true; }   /* the map must never block the status */
   $("trkReadout").hidden = false;
+}
+
+function agoText(ts) {
+  const m = Math.max(0, Math.round((Date.now() - ts) / 60000));
+  if (m < 1) return "just now"; if (m < 60) return m + " min ago";
+  const h = Math.round(m / 60); if (h < 24) return h + " hr ago";
+  return Math.round(h / 24) + " day(s) ago";
+}
+
+/* live route map: origin, destination and the truck at its current progress */
+function hubFor(text) {
+  const t = String(text || "").trim().toLowerCase();
+  return Object.keys(HUBS).find((k) => { const n = (HUBS[k].label || k).toLowerCase(); return t === n || t.startsWith(n); });
+}
+function renderTrackMap(r, pct) {
+  const box = $("trkMap"); box.innerHTML = ""; box.hidden = true;
+  const parts = String(r.route || "").split("→"); if (parts.length !== 2) return;
+  const a = hubFor(parts[0]), b = hubFor(parts[1]); if (!a || !b || a === b) return;
+  const p1 = project(HUBS[a].lon, HUBS[a].lat), p2 = project(HUBS[b].lon, HUBS[b].lat);
+  const svg = svgEl("svg", { viewBox: "0 0 490 540", role: "img", "aria-label": "Route map " + r.route });
+  svg.appendChild(svgEl("path", { d: INDIA_MAP.outline, class: "trk-outline" }));
+  svg.appendChild(svgEl("path", { d: INDIA_MAP.states, class: "trk-states" }));
+  const d = arcPath(p1, p2);
+  svg.appendChild(svgEl("path", { d, class: "trk-route" }));
+  const done = svgEl("path", { d, class: "trk-done" }); svg.appendChild(done);
+  [[a, p1], [b, p2]].forEach(([k, p]) => {
+    svg.appendChild(svgEl("circle", { cx: fmt(p[0]), cy: fmt(p[1]), r: 5, class: "trk-city" }));
+    const t = svgEl("text", { x: fmt(p[0] + 9), y: fmt(p[1] + 4), class: "trk-label" }); t.textContent = (HUBS[k].label || k).toUpperCase(); svg.appendChild(t);
+  });
+  const ring = svgEl("circle", { r: 11, class: "trk-ring" }), dot = svgEl("circle", { r: 6, class: "trk-truck" }); svg.appendChild(ring); svg.appendChild(dot);
+  box.appendChild(svg); box.hidden = false;
+  const len = done.getTotalLength(), at = done.getPointAtLength(len * pct / 100);
+  done.style.strokeDasharray = (len * pct / 100) + " " + len;
+  [ring, dot].forEach((el) => { el.setAttribute("cx", fmt(at.x)); el.setAttribute("cy", fmt(at.y)); });
 }
 
 /* ================= LEADERSHIP ================= */
@@ -1095,4 +1144,29 @@ function initVisitorStats() {
   totalRef.on("value", (s) => {
     $("totalCount").textContent = (s.val() || 0).toLocaleString("en-IN");
   });
+}
+/* ================= CALL BUTTON (uses the WhatsApp number from SITE_CONFIG) ================= */
+function initCallButton() {
+  const n = String(SITE_CONFIG.WHATSAPP_NUMBER || "").replace(/\D/g, "");
+  if (!n) return;
+  const a = document.createElement("a");
+  a.className = "call-fab"; a.href = "tel:+" + n; a.setAttribute("aria-label", "Call our dispatch desk"); a.title = "Call us";
+  a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>';
+  document.body.appendChild(a);
+}
+
+/* ================= WEBSITE BOOKING -> SHIPMENT + SERIAL TRACKING NUMBER ================= */
+async function saveWebsiteBooking(b) {
+  try {
+    if (!window.firebase || !firebase.apps.length) return null;
+    const db = firebase.database(), TS = firebase.database.ServerValue.TIMESTAMP;
+    const c = await db.ref("counters/shipment").transaction((n) => (n || 0) + 1);
+    if (!c.committed) return null;
+    const id = "STL" + String(c.snapshot.val()).padStart(4, "0");
+    const key = db.ref("tracking/" + id + "/timeline").push().key, u = {};
+    u["shipments/" + id] = { id, customer: "Website booking", phone: b.phone, from: b.from, upto: b.upto, vehicle: b.vehicle, mode: b.mode, pickup: b.pickup || "", status: "Booking received", source: "website", createdAt: TS, updatedAt: TS };
+    u["tracking/" + id] = { id, route: b.from + " → " + b.upto, vehicle: b.vehicle, mode: b.mode, status: "Booking received", eta: "", place: b.from, updatedAt: TS, timeline: { [key]: { status: "Booking received", place: b.from, note: "Booking received from website", ts: TS } } };
+    await db.ref().update(u);
+    return id;
+  } catch (e) { return null; }     /* any failure: the WhatsApp / email hand-off still works as before */
 }
