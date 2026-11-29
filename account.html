@@ -64,11 +64,10 @@ function drawMine(ids) {
   mineSet = new Set(ids);
   Object.values(offs).forEach((f) => f()); offs = {};
   if (!ids.length) { $("mine").innerHTML = '<p class="muted">Nothing saved yet. Track a shipment and press "Save to my shipments".</p>'; return; }
-  $("mine").innerHTML = ids.map((id) => `<div class="row" data-id="${esc(id)}"><div class="mid"><div class="id">${esc(id)}</div><div class="muted ell" id="r-${esc(id)}">Loading...</div></div><span id="b-${esc(id)}"></span><button class="btn sm" data-rm="${esc(id)}" aria-label="Remove">&times;</button></div>`).join("");
+  $("mine").innerHTML = ids.map((id) => `<div class="row" data-id="${esc(id)}"><div class="mid"><div class="id">${esc(id)}</div><div class="muted ell" id="r-${esc(id)}">Loading...</div></div><span id="b-${esc(id)}"></span></div>`).join("");
   ids.forEach((id) => { const ref = db.ref("tracking/" + id), cb = ref.on("value", (s) => { const r = s.val(), a = $("r-" + id), b = $("b-" + id); if (a) a.textContent = r ? r.route : "Not found"; if (b) b.innerHTML = r ? badge(r.status) : ""; }); offs[id] = () => ref.off("value", cb); });
 }
 $("mine").onclick = (e) => {
-  const rm = e.target.closest("[data-rm]"); if (rm) { e.stopPropagation(); db.ref("userShipments/" + uid + "/" + rm.dataset.rm).remove(); return; }
   const r = e.target.closest("[data-id]"); if (r) { $("tid").value = r.dataset.id; track(r.dataset.id); $("viewCard").scrollIntoView({ behavior: "smooth", block: "start" }); }
 };
 </script></body></html>
