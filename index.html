@@ -91,7 +91,7 @@
         <a href="#tracking" data-i18n="nav_track">Tracking</a>
         <a href="#leadership" data-i18n="nav_team">Leadership</a>
         <a href="#connect" data-i18n="nav_connect">Connect</a>
-	<a href="login.html">Login</a>
+        <a href="login.html">Login</a>
         <a href="#booking-desk" class="btn btn-primary nav-cta" data-i18n="nav_cta">Book a Truck</a>
       </nav>
 
@@ -443,43 +443,39 @@
       <div class="container">
         <div class="section-head reveal">
           <div>
-            <span class="eyebrow" data-i18n="trk_eyebrow">Lorry receipt visibility</span>
-            <h2 class="section-title" data-i18n="trk_title">Shipment tracking preview</h2>
+            <span class="eyebrow" data-i18n="trk_eyebrow">Live shipment tracking</span>
+            <h2 class="section-title" data-i18n="trk_title">Track your shipment</h2>
           </div>
           <div class="demo-note">
-            <strong data-i18n="trk_tag">Demonstration data only</strong>
-            <p data-i18n="trk_disclaimer">These are sample shipments that preview how LR tracking will look. They are not live GPS data.</p>
+            <strong data-i18n="trk_tag">No login needed</strong>
+            <p data-i18n="trk_disclaimer">Enter the tracking number we gave you (for example STL0001) to see the latest status.</p>
           </div>
         </div>
 
         <div class="tracker reveal">
           <div class="tracker-controls">
             <form id="trackForm" autocomplete="off">
-              <label for="lrInput" data-i18n="lbl_lr">Enter a sample LR number</label>
+              <label for="lrInput" data-i18n="lbl_lr">Tracking number</label>
               <div class="tracking-bar">
-                <input type="text" id="lrInput" placeholder="e.g. STL-8841" />
-                <button type="submit" id="trackBtn" class="btn btn-primary" data-i18n="btn_track">Preview LR</button>
+                <input type="text" id="lrInput" placeholder="e.g. STL0001" autocapitalize="characters" />
+                <button type="submit" id="trackBtn" class="btn btn-primary" data-i18n="btn_track">Track</button>
               </div>
             </form>
-            <div>
-              <span class="lbl" data-i18n="trk_samples">Sample shipments</span>
-              <div class="pill-row" id="sampleButtons"></div>
-            </div>
+            <p class="trk-msg" id="trkMsg" role="status" aria-live="polite"></p>
           </div>
 
-          <div class="tracker-readout">
+          <div class="tracker-readout" id="trkReadout" hidden>
             <div class="telemetry-grid">
-              <div class="telemetry-cell"><span data-i18n="trk_l_id">LR ID</span><strong id="trkId"></strong></div>
+              <div class="telemetry-cell"><span data-i18n="trk_l_id">Tracking no.</span><strong id="trkId"></strong></div>
               <div class="telemetry-cell"><span data-i18n="trk_l_route">Route</span><strong id="trkRoute"></strong></div>
               <div class="telemetry-cell"><span data-i18n="trk_l_vehicle">Vehicle</span><strong id="trkType"></strong></div>
               <div class="telemetry-cell"><span data-i18n="trk_l_status">Status</span><strong id="trkStatus" class="status"></strong></div>
             </div>
-
             <div class="highway" aria-hidden="true">
               <div class="highway-track"><div class="highway-fill" id="trkProgressFill" style="width:0%"></div></div>
               <div class="highway-marker" id="trkTruckIcon" style="left:0%"><svg><use href="#i-truck" /></svg></div>
             </div>
-
+            <p class="trk-latest" id="trkLatest"></p>
             <div class="milestone-grid" id="trkMilestones"></div>
           </div>
         </div>
@@ -599,7 +595,7 @@
           <li><a href="#fleet">Fleet</a></li>
           <li><a href="#network">India network</a></li>
           <li><a href="#process">How it works</a></li>
-          <li><a href="#tracking">Tracking preview</a></li>
+          <li><a href="#tracking">Track shipment</a></li>
           <li><a href="#leadership">Leadership</a></li>
         </ul>
       </div>
