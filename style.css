@@ -1195,3 +1195,41 @@ html { scroll-padding-top: calc(var(--hdr) + 16px); }
 .call-fab:hover { transform: translateY(-2px); } .call-fab svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .modal-track { margin: 16px 0 4px; padding: 14px 16px; border: 1px dashed var(--accent); border-radius: 12px; } .modal-track p { margin: 0 0 10px; }
 @media (max-width: 680px) { .call-fab { right: calc(22px + env(safe-area-inset-right)); bottom: calc(84px + env(safe-area-inset-bottom)); width: 44px; height: 44px; } #trkAgo { margin-left: 0; flex-basis: 100%; } }
+
+/* ===== Signed-in name in the header ===== */
+.acct { position: relative; } .acct[hidden] { display: none; }
+.login-btn.is-user { cursor: pointer; background: transparent; font-family: inherit; padding: 0 12px 0 6px; }
+.acct-av { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-weight: 700; font-size: .85rem; }
+[data-theme="dark"] .acct-av { color: #1A1008; }
+.acct-name { max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+.acct-chev { width: 14px !important; height: 14px !important; }
+.acct-menu { position: absolute; right: 0; top: calc(100% + 10px); z-index: 150; min-width: 210px; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .5); }
+.acct-menu[hidden] { display: none; }
+.acct-who { padding: 8px 12px 10px; font-size: .8rem; color: var(--ink-2); border-bottom: 1px solid var(--line); margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; }
+.acct-menu a, .acct-menu button { display: block; width: 100%; text-align: left; padding: 10px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+.acct-menu a:hover, .acct-menu button:hover { background: var(--surface-2); }
+@media (max-width: 680px) { .login-btn.is-user { padding: 0; width: 38px; justify-content: center; } .acct-name, .acct-chev { display: none; } }
+@media (max-width: 430px) { .login-btn.is-user { width: 36px; } .acct-menu { right: -44px; } }
+@media (max-width: 340px) { .login-btn.is-user { width: 32px; } .acct-av { width: 24px; height: 24px; } }
+
+/* ==========================================================================
+   HEADER FIT: the full menu needs ~1340px, so it now adapts on laptop widths
+   - 1280px and wider: tighter links so everything fits
+   - 901-1279px: menu button (same dropdown as on phones)
+   ========================================================================== */
+.acct, .header-actions { flex: none; } .acct-name { flex: none; white-space: nowrap; color: var(--ink); }
+@media (min-width: 1280px) {
+  .main-nav a:not(.nav-cta) { padding: 9px 9px; font-size: .88rem; }
+  .brand-name { font-size: 1.2rem; } .site-header .header-inner { gap: 12px; }
+  .header-actions .btn { padding-left: 14px; padding-right: 14px; font-size: .9rem; }
+}
+@media (min-width: 901px) and (max-width: 1279px) {
+  .menu-toggle { display: inline-flex; }
+  .main-nav { display: none; position: absolute; top: calc(var(--header-h) + 8px); left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 0; padding: 8px 24px 16px; background: var(--bg); border: 1px solid var(--line); border-radius: 16px; max-height: calc(100dvh - var(--header-h)); overflow-y: auto; box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .35); }
+  .main-nav.open { display: flex; animation: menuIn .25s ease; }
+  .main-nav a:not(.nav-cta) { padding: 15px 4px; border-bottom: 1px solid var(--line); border-radius: 0; font-size: 1rem; }
+  .main-nav a.is-active { color: var(--accent); }
+  .main-nav a.nav-cta { display: flex; margin-top: 14px; padding: 14px; border: 0; border-radius: 10px; font-size: 1rem; color: var(--accent-ink); }
+  .nav-pill { display: none; }
+  .header-actions .btn { display: none; }
+}
