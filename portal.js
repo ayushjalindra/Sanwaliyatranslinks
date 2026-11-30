@@ -29,14 +29,19 @@ const tone = (s) => s === "Delivered" ? "good" : s === "Cancelled" ? "bad" : (s 
 const badge = (s) => `<span class="badge ${tone(s)}">${esc(s || "Unknown")}</span>`;
 const signOut = () => auth.signOut().then(() => location.replace("login.html"));
 
-/* Role gate: signed-out -> login. Admin-only pages bounce normal users, and the user page bounces admins. */
-function requireRole(role) {
+/* Roles: admin (you), owner (truck owner / driver), customer. Everyone signs in on the same page. */
+const ROLE_HOME = { admin: "admin.html", owner: "owner.html", customer: "account.html" };
+async function getRole(uid) {
+  if (await isAdmin(uid)) return "admin";
+  try { const s = await db.ref("users/" + uid + "/role").once("value"); return s.val() === "owner" ? "owner" : "customer"; } catch (e) { return "customer"; }
+}
+function requireRole(want) {
+  want = want === "user" ? "customer" : want;
   return new Promise((resolve) => auth.onAuthStateChanged(async (u) => {
     if (!u) return location.replace("login.html");
-    const admin = await isAdmin(u.uid);
-    if (role === "admin" && !admin) return location.replace("account.html");
-    if (role === "user" && admin) return location.replace("admin.html");
-    resolve({ user: u, admin });
+    const role = await getRole(u.uid);
+    if (role !== want) return location.replace(ROLE_HOME[role]);
+    resolve({ user: u, admin: role === "admin", role });
   }));
 }
 
