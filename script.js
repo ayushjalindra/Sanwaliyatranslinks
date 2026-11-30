@@ -1200,7 +1200,10 @@ function initAuthButton() {
       login.style.display = "none"; box.hidden = false;
       db.ref("admins/" + u.uid).once("value").then((s) => {
         const go = box.querySelector("#acctGo");
-        if (s.val() === true) { go.href = "admin.html"; go.textContent = "Control room"; } else { go.href = "account.html"; go.textContent = "My shipments"; }
+        if (s.val() === true) { go.href = "admin.html"; go.textContent = "Control room"; return; }
+        db.ref("users/" + u.uid + "/role").once("value").then((rs) => {
+          if (rs.val() === "owner") { go.href = "owner.html"; go.textContent = "My truck & trips"; } else { go.href = "account.html"; go.textContent = "My shipments"; }
+        }).catch(() => {});
       }).catch(() => {});
       db.ref("users/" + u.uid + "/phone").once("value").then((s) => { const ph = s.val(), inp = $("shipperPhone"); if (ph && inp && !inp.value) inp.value = ph; }).catch(() => {});
     });
