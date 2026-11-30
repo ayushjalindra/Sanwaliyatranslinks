@@ -104,3 +104,13 @@ body.admin .pbar .btn{background:transparent;color:#ECEDEF;border-color:#3A3D44}
 .stats{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}.row .nx{flex:none}
 .stars button{background:none;border:0;font-size:2rem;line-height:1;color:var(--line-strong);cursor:pointer;padding:0 2px}.stars button.on{color:#E8A317}
 @media print{body *{visibility:hidden}#viewCard,#viewCard *{visibility:visible}#viewCard{position:absolute;left:0;top:0;width:100%;border:0}#save,#printBtn,.rate,#rate{display:none!important}}
+
+/* role choice, truck partner area */
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.role{text-align:left;display:flex;flex-direction:column;gap:3px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer;transition:border-color .2s,box-shadow .2s,background-color .2s}
+.role b{font-size:.95rem;line-height:1.2}.role span{font-size:.78rem;color:var(--ink2)}.role:hover{border-color:var(--accent)}
+.role.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
+.lg-sel,.lg-plain{height:52px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);padding:0 12px}
+.lg-sel:focus,.lg-plain:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
+.row.static{cursor:default}.row.static:hover{border-color:var(--line)}.row a.btn{flex:none}
+body.owner .pbar{border-bottom:3px solid #1F8A4C}body.owner .tag{background:#1F8A4C;color:#fff}
