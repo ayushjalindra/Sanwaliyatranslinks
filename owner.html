@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><head><title>Truck partner · Sanwaliya Translinks</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><link rel="icon" href="images/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Hind:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="portal.css"></head>
+<body class="owner"><div class="pbar"><div class="logo">ST<img src="images/logo.png" alt="" onerror="this.remove()"></div><span class="brand">SANWALIYA</span><span class="tag">TRUCK PARTNER</span><span class="sp"></span><span class="who" id="who"></span><a class="btn sm" href="index.html">Website</a><button class="btn sm" id="out">Sign out</button></div>
+<div class="wrap">
+  <h2 id="hi">Hello</h2><p class="muted" style="margin:4px 0 18px">Keep your truck details up to date and tell us where your truck is free. We contact you when a matching load is available.</p>
+  <div class="grid">
+    <div>
+      <div class="card"><h3>My truck</h3>
+        <form id="tf" novalidate>
+          <label for="tkind">I am</label><select id="tkind"><option value="owner">Truck owner</option><option value="driver">Driver</option></select>
+          <label for="tvehicle">Vehicle type</label><select id="tvehicle"></select>
+          <div class="two"><div><label for="tno">Vehicle number</label><input id="tno" placeholder="RJ14 AB 1234" autocapitalize="characters" autocomplete="off"></div><div><label for="tcity">Base city</label><input id="tcity" list="cities" autocomplete="off"></div></div>
+          <div class="err" id="terr"></div><button class="btn primary full" type="submit">Save truck details</button>
+        </form></div>
+      <div class="card"><h3>Post availability</h3><p class="muted">Where is your truck free next?</p>
+        <form id="af" novalidate>
+          <div class="two"><div><label for="afrom">Free at</label><input id="afrom" list="cities" autocomplete="off"></div><div><label for="ato">Going to (optional)</label><input id="ato" list="cities" autocomplete="off" placeholder="Anywhere"></div></div>
+          <label for="adate">Free from</label><input id="adate" type="date">
+          <label for="anote">Note (optional)</label><input id="anote" maxlength="120" placeholder="e.g. Empty after unloading">
+          <div class="err" id="aerr"></div><button class="btn primary full" type="submit">Post availability</button>
+        </form><datalist id="cities"></datalist></div>
+    </div>
+    <div>
+      <div class="card"><h3>My trips</h3><div id="trips"><p class="muted">Loads our dispatch desk assigns to your truck appear here.</p></div></div>
+      <div class="card" id="tripView" hidden></div>
+      <div class="card"><h3>My availability posts</h3><div id="posts"><p class="muted">No posts yet.</p></div></div>
+    </div>
+  </div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script><script src="portal.js"></script>
+<script>
+let uid, prof = {}, offs = {}, stop = null;
+$("out").onclick = signOut;
+$("cities").innerHTML = CITIES.map((c) => `<option value="${esc(c)}">`).join("");
+$("tvehicle").innerHTML = '<option value="">Select vehicle type</option>' + VEHICLES.map((v) => `<option>${esc(v.name)}</option>`).join("");
+const vno = (s) => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+requireRole("owner").then(({ user }) => {
+  uid = user.uid; $("who").textContent = user.displayName || user.email;
+  $("hi").textContent = "Hello" + (user.displayName ? ", " + user.displayName.split(" ")[0] : "");
+  db.ref("users/" + uid).on("value", (s) => { prof = s.val() || {}; $("tkind").value = prof.kind || "owner"; $("tvehicle").value = prof.vehicle || ""; $("tno").value = prof.vehicleNo || ""; $("tcity").value = prof.city || ""; });
+  db.ref("availability/" + uid).on("value", (s) => drawPosts(s.val() || {}));
+  db.ref("trips/" + uid).on("value", (s) => drawTrips(Object.keys(s.val() || {})));
+});
+$("tf").onsubmit = (e) => {
+  e.preventDefault(); const no = vno($("tno").value), v = $("tvehicle").value, city = $("tcity").value.trim();
+  if (!v || !/^[A-Z]{2}\d{1,2}[A-Z]{0,3}\d{4}$/.test(no) || !city) { $("terr").textContent = "Select a vehicle type and enter a valid vehicle number and base city."; return; }
+  db.ref("users/" + uid).update({ kind: $("tkind").value, vehicle: v, vehicleNo: no, city }).then(() => { $("terr").innerHTML = '<span class="ok">Saved.</span>'; }).catch(() => { $("terr").textContent = "Could not save. Please try again."; });
+};
+$("af").onsubmit = (e) => {
+  e.preventDefault(); $("aerr").textContent = ""; const from = $("afrom").value.trim();
+  if (!prof.vehicle || !prof.vehicleNo) { $("aerr").textContent = "Save your truck details first."; return; }
+  if (!from) { $("aerr").textContent = "Enter where your truck is free."; return; }
+  const key = db.ref("availability/" + uid).push().key;
+  db.ref("availability/" + uid + "/" + key).set({ uid, name: prof.name || "", phone: prof.phone || "", vehicle: prof.vehicle, vehicleNo: prof.vehicleNo, from, to: $("ato").value.trim(), date: $("adate").value, note: $("anote").value.trim(), status: "open", createdAt: TS })
+    .then(() => { $("af").reset(); $("aerr").innerHTML = '<span class="ok">Posted. Our dispatch desk can now see it.</span>'; }).catch(() => { $("aerr").textContent = "Could not post. Please try again."; });
+};
+function drawPosts(o) {
+  const rows = Object.entries(o).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+  $("posts").innerHTML = rows.length ? rows.map(([k, x]) => `<div class="row static"><div class="mid"><div class="ell"><b>${esc(x.from)}</b> &rarr; ${esc(x.to || "Anywhere")}</div><div class="muted">${esc(x.vehicleNo)}${x.date ? " · from " + esc(x.date) : ""}${x.note ? " · " + esc(x.note) : ""}</div></div><span class="badge ${x.status === "open" ? "good" : ""}">${x.status === "open" ? "Open" : "Closed"}</span><button class="btn sm" data-t="${k}" data-s="${x.status}">${x.status === "open" ? "Close" : "Reopen"}</button><button class="btn sm" data-d="${k}" aria-label="Delete post">&times;</button></div>`).join("") : '<p class="muted">No posts yet.</p>';
+}
+$("posts").onclick = (e) => {
+  const t = e.target.closest("[data-t]"), d = e.target.closest("[data-d]");
+  if (t) db.ref("availability/" + uid + "/" + t.dataset.t + "/status").set(t.dataset.s === "open" ? "closed" : "open");
+  if (d) db.ref("availability/" + uid + "/" + d.dataset.d).remove();
+};
+function drawTrips(ids) {
+  Object.values(offs).forEach((f) => f()); offs = {};
+  if (!ids.length) { $("trips").innerHTML = '<p class="muted">Loads our dispatch desk assigns to your truck appear here.</p>'; return; }
+  $("trips").innerHTML = ids.map((id) => `<div class="row" data-id="${esc(id)}"><div class="mid"><div class="id">${esc(id)}</div><div class="muted ell" id="r-${esc(id)}">Loading...</div></div><span id="b-${esc(id)}"></span></div>`).join("");
+  ids.forEach((id) => { const ref = db.ref("tracking/" + id), cb = ref.on("value", (s) => { const r = s.val(), a = $("r-" + id), b = $("b-" + id); if (a) a.textContent = r ? r.route : "Not found"; if (b) b.innerHTML = r ? badge(r.status) : ""; }); offs[id] = () => ref.off("value", cb); });
+}
+$("trips").onclick = (e) => {
+  const r = e.target.closest("[data-id]"); if (!r) return;
+  if (stop) stop(); const ref = db.ref("tracking/" + r.dataset.id), cb = ref.on("value", (s) => { const v = s.val(); $("tripView").hidden = !v; if (v) $("tripView").innerHTML = trackingHTML(v); }); stop = () => ref.off("value", cb);
+  $("tripView").scrollIntoView({ behavior: "smooth", block: "nearest" });
+};
+</script></body></html>
