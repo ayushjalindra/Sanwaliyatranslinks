@@ -26,6 +26,9 @@
           <label for="un">Note for the customer</label><textarea id="un" placeholder="e.g. Crossed toll, on time"></textarea>
           <div class="line" style="margin-top:14px"><button class="btn primary" style="flex:1" type="submit">Post update</button><a class="btn" id="uwa" target="_blank" rel="noopener">WhatsApp customer</a></div><div class="err" id="uerr"></div>
         </form></div>
+      <div class="card"><h3>Download data</h3><p class="muted" id="expInfo">Customers and truck partners with mobile number, email and details.</p>
+        <div class="line" style="flex-wrap:wrap;margin-top:12px"><button class="btn sm" id="expCust" type="button">Customers (CSV)</button><button class="btn sm" id="expPart" type="button">Truck partners (CSV)</button><button class="btn sm" id="expAll" type="button">Everyone (CSV)</button></div>
+        <p class="muted" style="margin:12px 0 0;font-size:.8rem">Opens in Excel or Google Sheets. Keep these files private: they contain customers' personal details.</p></div>
       <div class="card"><h3>Truck partners</h3><p class="muted">Registered truck owners and drivers, with where their trucks are free.</p>
         <input id="tq" style="margin-top:10px" placeholder="Search name, city, vehicle number" aria-label="Search truck partners"><div id="plist"></div></div>
       <div class="card"><div class="line" style="justify-content:space-between;align-items:center"><h3>Shipments</h3><button class="btn sm" id="csv" type="button">Export CSV</button></div><div class="chips" id="chips"></div>
@@ -56,6 +59,7 @@ function draw() {
   $("chips").innerHTML = [["all", "All"], ["new", "New"], ["active", "In progress"], ["issue", "Issues"], ["done", "Delivered"]].map(([k, l]) => `<button type="button" class="chip${chip === k ? " on" : ""}" data-chip="${k}">${l} <b>${rows.filter((r) => inChip(r, k)).length}</b></button>`).join("");
   const v = rows.filter((r) => inChip(r, chip) && (!q || [r.id, r.customer, r.phone, r.from, r.upto].join(" ").toLowerCase().includes(q))).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   $("list").innerHTML = v.length ? v.map((r) => `<div class="row${r.id === sel ? " on" : ""}" data-id="${esc(r.id)}"><div class="mid"><div class="id">${esc(r.id)}</div><div class="ell">${esc(r.customer)} · ${esc(r.from)} → ${esc(r.upto)}</div><div class="muted">${fmt(r.updatedAt)}${r.source === "website" ? " · " + esc(r.phone) : ""}</div></div>${badge(r.status)}${STAGES.indexOf(r.status) >= 0 && r.status !== "Delivered" ? `<button type="button" class="btn sm nx" data-next="${esc(r.id)}">Next &#9656;</button>` : ""}</div>`).join("") : '<p class="muted" style="margin-top:10px">Nothing here yet.</p>';
+  updateExpInfo();
 }
 const partners = () => Object.entries(users).filter(([, u]) => u && u.role === "owner").map(([uid, u]) => Object.assign({ uid }, u));
 function fillAssign() {
@@ -70,8 +74,45 @@ function drawPartners() {
     const open = Object.values(avail[p.uid] || {}).filter((x) => x.status === "open").sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))[0], ph = normPhone(p.phone);
     return `<div class="row static"><div class="mid"><div class="ell"><b>${esc(p.name)}</b> · ${p.kind === "driver" ? "Driver" : "Owner"}</div><div class="muted ell">${esc(p.vehicle || "")} · ${esc(p.vehicleNo || "")} · ${esc(p.city || "")}</div><div class="muted ell">${open ? "Free: " + esc(open.from) + " → " + esc(open.to || "anywhere") + (open.date ? " (" + esc(open.date) + ")" : "") : "No open availability"}</div></div><a class="btn sm" href="tel:+91${ph}">Call</a><a class="btn sm" target="_blank" rel="noopener" href="${waLink(ph, "Sanwaliya Translinks: ")}">WhatsApp</a></div>`;
   }).join("") : '<p class="muted" style="margin-top:10px">No truck partners registered yet.</p>';
+  updateExpInfo();
 }
 $("tq").oninput = drawPartners;
+
+/* ---- download customers / truck partners ---- */
+const ymd = (ts) => (ts ? new Date(ts).toISOString().slice(0, 10) : "");
+function csvCell(v) {      /* quotes every cell and neutralises =, +, -, @ so a spreadsheet never runs a customer's text as a formula */
+  let s = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return '"' + s.replace(/"/g, '""') + '"';
+}
+function downloadCsv(file, cols, rows) {
+  const csv = "\ufeff" + cols.map((c) => csvCell(c[0])).join(",") + "\n" + rows.map((r) => cols.map((c) => csvCell(c[1](r))).join(",")).join("\n");
+  const l = document.createElement("a"); l.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); l.download = file + "-" + new Date().toISOString().slice(0, 10) + ".csv"; l.click();
+}
+function customerRows() {
+  const m = new Map(), ships = Object.values(all);
+  const put = (key, base) => { const o = m.get(key); if (!o) m.set(key, Object.assign({ name: "", phone: "", email: "", source: "", joined: 0, uid: "" }, base)); else Object.keys(base).forEach((k) => { if (!o[k] && base[k]) o[k] = base[k]; }); };
+  Object.entries(users).forEach(([uid, u]) => { if (u && u.role !== "owner") put(normPhone(u.phone) || uid, { name: u.name, phone: normPhone(u.phone), email: u.email, uid, source: "Registered account", joined: u.createdAt }); });
+  Object.entries(dir).forEach(([ph, c]) => put(ph, { name: c.name, phone: ph, source: "Added by admin" }));
+  ships.forEach((r) => { const ph = normPhone(r.phone); if (ph) put(ph, { name: r.source === "website" ? "" : r.customer, phone: ph, source: r.source === "website" ? "Website booking" : "Added by admin" }); });
+  return Array.from(m.values()).map((c) => {
+    const mine = ships.filter((r) => (c.phone && normPhone(r.phone) === c.phone) || (c.uid && r.ownerUid === c.uid)).sort((x, y) => (y.createdAt || 0) - (x.createdAt || 0));
+    return Object.assign(c, { count: mine.length, last: mine[0] ? ymd(mine[0].createdAt) : "", route: mine[0] ? mine[0].from + " -> " + mine[0].upto : "" });
+  }).sort((x, y) => (x.name || "~").localeCompare(y.name || "~"));
+}
+function partnerRows() {
+  const ships = Object.values(all);
+  return partners().map((p) => {
+    const open = Object.values(avail[p.uid] || {}).filter((x) => x.status === "open").sort((x, y) => (y.createdAt || 0) - (x.createdAt || 0));
+    return Object.assign({}, p, { joined: p.createdAt, trips: ships.filter((r) => r.driverUid === p.uid).length, openCount: open.length, latest: open[0] ? open[0].from + " -> " + (open[0].to || "anywhere") + (open[0].date ? " (" + open[0].date + ")" : "") : "" });
+  }).sort((x, y) => (x.name || "~").localeCompare(y.name || "~"));
+}
+const CUST_COLS = [["Name", (r) => r.name], ["Mobile", (r) => r.phone], ["Email", (r) => r.email], ["Source", (r) => r.source], ["Joined", (r) => ymd(r.joined)], ["Shipments", (r) => r.count], ["Last shipment", (r) => r.last], ["Last route", (r) => r.route], ["Account ID", (r) => r.uid]];
+const PART_COLS = [["Name", (r) => r.name], ["Mobile", (r) => r.phone], ["Email", (r) => r.email], ["Role", (r) => (r.kind === "driver" ? "Driver" : "Owner")], ["Vehicle type", (r) => r.vehicle], ["Vehicle number", (r) => r.vehicleNo], ["Base city", (r) => r.city], ["Joined", (r) => ymd(r.joined)], ["Trips assigned", (r) => r.trips], ["Open availability", (r) => r.openCount], ["Latest availability", (r) => r.latest], ["Account ID", (r) => r.uid]];
+const ALL_COLS = [["Type", (r) => r.type], ["Name", (r) => r.name], ["Mobile", (r) => r.phone], ["Email", (r) => r.email], ["Role / Source", (r) => r.type === "Truck partner" ? (r.kind === "driver" ? "Driver" : "Owner") : r.source], ["Vehicle type", (r) => r.vehicle || ""], ["Vehicle number", (r) => r.vehicleNo || ""], ["Base city", (r) => r.city || ""], ["Joined", (r) => ymd(r.joined)], ["Shipments / Trips", (r) => (r.type === "Truck partner" ? r.trips : r.count)], ["Account ID", (r) => r.uid]];
+function updateExpInfo() { const el = $("expInfo"); if (el) el.textContent = customerRows().length + " customers · " + partnerRows().length + " truck partners. Download them with mobile number, email and details."; }
+$("expCust").onclick = () => downloadCsv("customers", CUST_COLS, customerRows());
+$("expPart").onclick = () => downloadCsv("truck-partners", PART_COLS, partnerRows());
+$("expAll").onclick = () => downloadCsv("everyone", ALL_COLS, customerRows().map((r) => Object.assign({ type: "Customer" }, r)).concat(partnerRows().map((r) => Object.assign({ type: "Truck partner" }, r))));
 $("q").oninput = draw;
 $("chips").onclick = (e) => { const b = e.target.closest("[data-chip]"); if (b) { chip = b.dataset.chip; draw(); } };
 $("list").onclick = (e) => {
@@ -121,7 +162,7 @@ let users = {}, dir = {}, avail = {}, picked = null, vehicle = "";
 function startPeople() {
   db.ref("users").on("value", (s) => { users = s.val() || {}; drawPartners(); fillAssign(); }, () => {});
   db.ref("availability").on("value", (s) => { avail = s.val() || {}; drawPartners(); }, () => {});
-  db.ref("customers").on("value", (s) => { dir = s.val() || {}; }, () => {});
+  db.ref("customers").on("value", (s) => { dir = s.val() || {}; updateExpInfo(); }, () => {});
   db.ref("feedback").on("value", (s) => { const f = Object.values(s.val() || {}); $("sRate").textContent = f.length ? (f.reduce((t, x) => t + x.stars, 0) / f.length).toFixed(1) + " ★" : "–"; $("sRateL").textContent = "Customer rating" + (f.length ? " (" + f.length + ")" : ""); }, () => {});
 }
 function people() {
