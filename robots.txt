@@ -3,5 +3,6 @@ Allow: /
 Disallow: /login.html
 Disallow: /admin.html
 Disallow: /account.html
+Disallow: /owner.html
 
 Sitemap: https://sanwaliyatranslinks.tech/sitemap.xml
